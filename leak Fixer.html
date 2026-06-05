@@ -1,0 +1,418 @@
+import { useState, useEffect } from "react";
+
+export default function LeakFixer() {
+  const [pipes, setPipes] = useState([]);
+  const [score, setScore] = useState(0);
+  const [water, setWater] = useState(100);
+  const [time, setTime] = useState(20);
+
+  // Spawn leaks
+  useEffect(() => {
+    const spawn = setInterval(() => {
+      const newPipe = {
+        id: Math.random(),
+        x: Math.random() * 90,
+        y: Math.random() * 70,
+        type: Math.random() > 0.7 ? "critical" : "normal"
+      };
+      setPipes(p => [...p, newPipe]);
+
+      setTimeout(() => {
+        setPipes(p => p.filter(pipe => pipe.id !== newPipe.id));
+        setWater(w => Math.max(0, w - 5));
+      }, 2000);
+
+    }, 800);
+
+    return () => clearInterval(spawn);
+  }, []);
+
+  // Timer
+  useEffect(() => {
+    const t = setInterval(() => {
+      setTime(v => v - 1);
+    }, 1000);
+
+    return () => clearInterval(t);
+  }, []);
+
+  // Fix pipe
+  const fixPipe = (pipe) => {
+    if (pipe.type === "critical") {
+      setScore(s => s + 20);
+      setWater(w => Math.min(100, w + 5));
+    } else {
+      setScore(s => s + 10);
+      setWater(w => Math.min(100, w + 2));
+    }
+
+    createEffect(pipe.x, pipe.y);
+
+    setPipes(p => p.filter(pip => pip.id !== pipe.id));
+  };
+
+  // Visual effect
+  const createEffect = (x, y) => {
+    const el = document.createElement("div");
+    el.innerText = "💧";
+    el.className = "fixed text-xl animate-bounce";
+    el.style.left = x + "%";
+    el.style.top = y + "%";
+    document.body.appendChild(el);
+
+    setTimeout(() => el.remove(), 800);
+  };
+
+  return (
+    <div className="h-screen bg-gradient-to-br from-[#001219] to-[#003049] text-white relative overflow-hidden">
+
+      {/* HUD */}
+      <div className="flex justify-between p-4">
+        <div>⏱ {time}s</div>
+        <div>⭐ {score}</div>
+        <div>💧 {water}%</div>
+      </div>
+
+      {/* Water Bar */}
+      <div className="w-full h-3 bg-gray-700">
+        <div
+          className="h-full bg-cyan-400 transition-all"
+          style={{ width: water + "%" }}
+        ></div>
+      </div>
+
+      {/* Pipes */}
+      {pipes.map(pipe => (
+        <div
+          key={pipe.id}
+          onClick={() => fixPipe(pipe)}
+          className={`absolute cursor-pointer text-3xl animate-pulse ${
+            pipe.type === "critical" ? "text-red-400 scale-125" : ""
+          }`}
+          style={{ left: pipe.x + "%", top: pipe.y + "%" }}
+        >
+          🚰
+        </div>
+      ))}
+
+      {/* End */}
+      {(time <= 0 || water <= 0) && (
+        <div className="absolute inset-0 flex items-center justify-center bg-black/70">
+          <div className="bg-white/10 p-6 rounded-xl text-center">
+            <h2 className="text-2xl mb-2">Game Over</h2>
+            <p>Score: {score}</p>
+            <button
+              onClick={() => window.location.reload()}
+              className="mt-4 bg-cyan-500 px-4 py-2 rounded-xl"
+            >
+              Retry
+            </button>
+          </div>
+        </div>
+      )}
+
+    </div>
+  );
+}
+
+<!-- level 2 -->
+
+import { useState, useEffect } from "react";
+
+export default function RiverCleanup() {
+  const [items, setItems] = useState([]);
+  const [dragging, setDragging] = useState(null);
+  const [score, setScore] = useState(0);
+  const [coins, setCoins] = useState(0);
+  const [combo, setCombo] = useState(0);
+  const [time, setTime] = useState(25);
+  const [pollution, setPollution] = useState(100);
+
+  // Spawn items
+  useEffect(() => {
+    const spawn = setInterval(() => {
+      const item = {
+        id: Math.random(),
+        x: Math.random() * 80,
+        y: Math.random() * 70,
+        type: Math.random() > 0.3 ? "trash" : "fish"
+      };
+      setItems(i => [...i, item]);
+
+      setTimeout(() => {
+        setItems(i => i.filter(el => el.id !== item.id));
+        setPollution(p => Math.min(100, p + 3));
+      }, 4000);
+
+    }, 700);
+
+    return () => clearInterval(spawn);
+  }, []);
+
+  // Timer
+  useEffect(() => {
+    const t = setInterval(() => setTime(v => v - 1), 1000);
+    return () => clearInterval(t);
+  }, []);
+
+  // Drop in bin
+  const dropInBin = () => {
+    if (!dragging) return;
+
+    if (dragging.type === "trash") {
+      setScore(s => s + 15);
+      setCoins(c => c + 3);
+      setCombo(c => c + 1);
+      setPollution(p => Math.max(0, p - 5));
+      createEffect("💰");
+    } else {
+      setScore(s => s - 10);
+      setCombo(0);
+      createEffect("❌");
+    }
+
+    setItems(i => i.filter(el => el.id !== dragging.id));
+    setDragging(null);
+  };
+
+  // Effect
+  const createEffect = (emoji) => {
+    const el = document.createElement("div");
+    el.innerText = emoji;
+    el.className = "fixed text-xl animate-bounce";
+    el.style.left = "50%";
+    el.style.top = "40%";
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 800);
+  };
+
+  return (
+    <div className="h-screen bg-gradient-to-b from-blue-900 to-cyan-700 text-white relative overflow-hidden">
+
+      {/* HUD */}
+      <div className="flex justify-between p-4">
+        <div>⏱ {time}s</div>
+        <div>⭐ {score}</div>
+        <div>💰 {coins}</div>
+        <div className="text-orange-400">🔥 x{combo}</div>
+      </div>
+
+      {/* Pollution Bar */}
+      <div className="w-full h-3 bg-gray-800">
+        <div
+          className="h-full bg-red-400 transition-all"
+          style={{ width: pollution + "%" }}
+        ></div>
+      </div>
+
+      {/* River Area */}
+      {items.map(item => (
+        <div
+          key={item.id}
+          draggable
+          onDragStart={() => setDragging(item)}
+          className="absolute text-3xl cursor-grab animate-bounce"
+          style={{ left: item.x + "%", top: item.y + "%" }}
+        >
+          {item.type === "trash" ? "🗑️" : "🐟"}
+        </div>
+      ))}
+
+      {/* Bin */}
+      <div
+        onDragOver={(e) => e.preventDefault()}
+        onDrop={dropInBin}
+        className="absolute bottom-5 left-1/2 transform -translate-x-1/2 text-5xl bg-black/30 p-6 rounded-xl"
+      >
+        ♻️
+      </div>
+
+      {/* End */}
+      {time <= 0 && (
+        <div className="absolute inset-0 flex items-center justify-center bg-black/70">
+          <div className="bg-white/10 p-6 rounded-xl text-center">
+            <h2 className="text-2xl mb-2">River Cleaned 🎉</h2>
+            <p>Score: {score}</p>
+            <p>Coins: {coins}</p>
+            <button
+              onClick={() => window.location.reload()}
+              className="mt-4 bg-cyan-500 px-4 py-2 rounded-xl"
+            >
+              Replay
+            </button>
+          </div>
+        </div>
+      )}
+
+    </div>
+  );
+}
+
+<!-- level boss -->
+
+import { useState, useEffect } from "react";
+
+export default function ToxicSpill() {
+  const [items, setItems] = useState([]);
+  const [score, setScore] = useState(0);
+  const [coins, setCoins] = useState(0);
+  const [toxic, setToxic] = useState(0);
+  const [time, setTime] = useState(30);
+  const [combo, setCombo] = useState(0);
+
+  // Spawn fast items
+  useEffect(() => {
+    const spawn = setInterval(() => {
+      const rand = Math.random();
+
+      const item = {
+        id: Math.random(),
+        x: Math.random() * 85,
+        y: Math.random() * 70,
+        type:
+          rand > 0.7
+            ? "explosive"
+            : rand > 0.3
+            ? "toxic"
+            : "fish"
+      };
+
+      setItems(i => [...i, item]);
+
+      // explode or increase toxic
+      setTimeout(() => {
+        setItems(i => i.filter(el => el.id !== item.id));
+
+        if (item.type === "toxic") {
+          setToxic(t => Math.min(100, t + 5));
+        }
+
+        if (item.type === "explosive") {
+          triggerExplosion(item.x, item.y);
+          setToxic(t => Math.min(100, t + 10));
+        }
+
+        setCombo(0);
+      }, 1500);
+
+    }, 400);
+
+    return () => clearInterval(spawn);
+  }, []);
+
+  // Timer
+  useEffect(() => {
+    const t = setInterval(() => setTime(v => v - 1), 1000);
+    return () => clearInterval(t);
+  }, []);
+
+  // Click
+  const handleClick = (item) => {
+    if (item.type === "toxic") {
+      setScore(s => s + 20);
+      setCoins(c => c + 5);
+      setCombo(c => c + 1);
+      setToxic(t => Math.max(0, t - 5));
+      effect("🧪");
+    }
+
+    if (item.type === "explosive") {
+      setScore(s => s + 30);
+      setCoins(c => c + 8);
+      setCombo(c => c + 2);
+      setToxic(t => Math.max(0, t - 10));
+      effect("💥");
+    }
+
+    if (item.type === "fish") {
+      setScore(s => s - 15);
+      setCombo(0);
+      effect("❌");
+    }
+
+    setItems(i => i.filter(el => el.id !== item.id));
+  };
+
+  // Effects
+  const effect = (emoji) => {
+    const el = document.createElement("div");
+    el.innerText = emoji;
+    el.className = "fixed text-2xl animate-bounce";
+    el.style.left = "50%";
+    el.style.top = "40%";
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 800);
+  };
+
+  const triggerExplosion = (x, y) => {
+    const el = document.createElement("div");
+    el.innerText = "💥";
+    el.className = "fixed text-3xl";
+    el.style.left = x + "%";
+    el.style.top = y + "%";
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 600);
+  };
+
+  return (
+    <div className="h-screen bg-gradient-to-b from-black to-red-900 text-white relative overflow-hidden">
+
+      {/* HUD */}
+      <div className="flex justify-between p-4">
+        <div>⏱ {time}s</div>
+        <div>⭐ {score}</div>
+        <div>💰 {coins}</div>
+        <div className="text-orange-400">🔥 x{combo}</div>
+      </div>
+
+      {/* Toxic Bar */}
+      <div className="w-full h-3 bg-gray-800">
+        <div
+          className="h-full bg-red-500 transition-all"
+          style={{ width: toxic + "%" }}
+        ></div>
+      </div>
+
+      {/* Items */}
+      {items.map(item => (
+        <div
+          key={item.id}
+          onClick={() => handleClick(item)}
+          className={`absolute text-3xl cursor-pointer animate-pulse ${
+            item.type === "explosive"
+              ? "text-yellow-400"
+              : item.type === "toxic"
+              ? "text-green-400"
+              : ""
+          }`}
+          style={{ left: item.x + "%", top: item.y + "%" }}
+        >
+          {item.type === "toxic"
+            ? "🧪"
+            : item.type === "explosive"
+            ? "💣"
+            : "🐟"}
+        </div>
+      ))}
+
+      {/* End */}
+      {(time <= 0 || toxic >= 100) && (
+        <div className="absolute inset-0 flex items-center justify-center bg-black/80">
+          <div className="bg-white/10 p-6 rounded-xl text-center">
+            <h2 className="text-2xl mb-2">🚨 Crisis Ended</h2>
+            <p>Score: {score}</p>
+            <p>Coins: {coins}</p>
+
+            <button
+              onClick={() => window.location.reload()}
+              className="mt-4 bg-red-500 px-4 py-2 rounded-xl"
+            >
+              Retry
+            </button>
+          </div>
+        </div>
+      )}
+
+    </div>
+  );
+}

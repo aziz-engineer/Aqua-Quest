@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<!-- saved from url=(0050)file:///C:/Users/azizo/Downloads/index%20(3).html# -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aqua_Quest | Save Water Game</title>
+  <script src="./Aqua_Quest _ Save Water Game_files/saved_resource"></script>
+  <link rel="stylesheet" href="./Aqua_Quest _ Save Water Game_files/all.min.css">
+  <link href="./Aqua_Quest _ Save Water Game_files/css2" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { poppins: ['Poppins', 'sans-serif'] },
+          colors: {
+            ocean: {
+              50:  '#e0f7fa',
+              100: '#b2ebf2',
+              200: '#80deea',
+              300: '#4dd0e1',
+              400: '#26c6da',
+              500: '#00bcd4',
+              600: '#0097a7',
+              700: '#00838f',
+              800: '#006064',
+              900: '#004d40',
+            },
+          },
+          animation: {
+            'float': 'float 6s ease-in-out infinite',
+            'wave': 'wave 8s linear infinite',
+            'pulse-slow': 'pulse 4s cubic-bezier(0.4,0,0.6,1) infinite',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-20px)' },
+            },
+            wave: {
+              '0%': { backgroundPositionX: '0' },
+              '100%': { backgroundPositionX: '1440px' },
+            },
+          },
+        }
+      }
+    }
+  </script>
+  <style>
+    /* ── THEME TOKENS ── */
+    :root {
+      --bg-base:       #020617;
+      --bg-surface:    #0f172a;
+      --bg-card:       rgba(15,23,42,0.8);
+      --bg-card-hover: rgba(30,41,59,0.8);
+      --bg-input:      rgba(30,41,59,0.6);
+      --border-subtle: rgba(51,65,85,0.5);
+      --border-card:   rgba(51,65,85,0.5);
+      --text-primary:  #f8fafc;
+      --text-secondary:#cbd5e1;
+      --text-muted:    #64748b;
+      --nav-bg:        rgba(7,22,48,0.75);
+      --nav-border:    rgba(6,182,212,0.2);
+      --footer-bg:     #0f172a;
+      --footer-border: #1e293b;
+      --mob-nav-bg:    rgba(7,22,48,0.85);
+      --wave-fill:     %230f172a;
+      --scrollbar-track: #0f172a;
+    }
+
+    body.light-mode {
+      --bg-base:       #f0f9ff;
+      --bg-surface:    #ffffff;
+      --bg-card:       rgba(255,255,255,0.9);
+      --bg-card-hover: rgba(240,249,255,0.95);
+      --bg-input:      rgba(241,245,249,0.8);
+      --border-subtle: rgba(148,163,184,0.4);
+      --border-card:   rgba(148,163,184,0.35);
+      --text-primary:  #0f172a;
+      --text-secondary:#334155;
+      --text-muted:    #64748b;
+      --nav-bg:        rgba(240,249,255,0.85);
+      --nav-border:    rgba(6,182,212,0.3);
+      --footer-bg:     #e0f2fe;
+      --footer-border: #bae6fd;
+      --mob-nav-bg:    rgba(240,249,255,0.92);
+      --wave-fill:     %23f0f9ff;
+      --scrollbar-track: #e0f2fe;
+    }
+
+    body { font-family: 'Poppins', sans-serif; background: var(--bg-base); color: var(--text-primary); transition: background 0.4s ease, color 0.4s ease; }
+
+    /* ── THEME-AWARE UTILITIES ── */
+    .themed-bg      { background: var(--bg-base); }
+    .themed-surface { background: var(--bg-surface); }
+    .themed-card    { background: var(--bg-card); border-color: var(--border-card); }
+    .themed-text    { color: var(--text-primary); }
+    .themed-muted   { color: var(--text-muted); }
+    .themed-secondary { color: var(--text-secondary); }
+    .themed-input   { background: var(--bg-input); border-color: var(--border-subtle); color: var(--text-primary); }
+    .themed-input::placeholder { color: var(--text-muted); }
+    .themed-border  { border-color: var(--border-subtle); }
+    .themed-footer  { background: var(--footer-bg); border-color: var(--footer-border); }
+
+    /* ── WAVE BG ── */
+    .wave-bg { background: linear-gradient(135deg, #0c4a6e 0%, #0e7490 40%, #0891b2 70%, #06b6d4 100%); }
+
+    .glass {
+      background: rgba(255,255,255,0.08);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255,255,255,0.15);
+    }
+    body.light-mode .glass {
+      background: rgba(255,255,255,0.6);
+      border: 1px solid rgba(6,182,212,0.25);
+    }
+
+    .wave-divider { position: relative; overflow: hidden; }
+    .wave-divider::after {
+      content: ''; position: absolute; bottom: -2px; left: 0;
+      width: 200%; height: 80px;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 80'%3E%3Cpath fill='%230f172a' fill-opacity='1' d='M0,40 C360,80 1080,0 1440,40 L1440,80 L0,80 Z'/%3E%3C/svg%3E") repeat-x bottom;
+      background-size: 1440px 80px;
+      animation: waveMarch 8s linear infinite;
+      transition: background 0.4s;
+    }
+    body.light-mode .wave-divider::after {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 80'%3E%3Cpath fill='%23f0f9ff' fill-opacity='1' d='M0,40 C360,80 1080,0 1440,40 L1440,80 L0,80 Z'/%3E%3C/svg%3E");
+    }
+    @keyframes waveMarch { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+    .page-section { display: none; }
+    .page-section.active { display: block; }
+
+    .glow-btn:hover { box-shadow: 0 0 30px rgba(6,182,212,0.6), 0 0 60px rgba(6,182,212,0.3); }
+    .card-glow:hover { box-shadow: 0 0 40px rgba(6,182,212,0.4), 0 8px 32px rgba(0,0,0,0.3); }
+    body.light-mode .card-glow:hover { box-shadow: 0 0 40px rgba(6,182,212,0.25), 0 8px 32px rgba(0,0,0,0.1); }
+
+    input[type="text"]:focus, input[type="email"]:focus, input[type="password"]:focus {
+      box-shadow: 0 0 0 3px rgba(6,182,212,0.3);
+    }
+
+    .nav-blur {
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      background: var(--nav-bg);
+      border-bottom: 1px solid var(--nav-border);
+      transition: background 0.4s ease, border-color 0.4s ease;
+    }
+
+    .hero-blob { position: absolute; border-radius: 9999px; filter: blur(80px); opacity: 0.18; pointer-events: none; }
+
+    .tab-active { background: linear-gradient(135deg, #0891b2, #06b6d4); color: white; }
+
+    /* ── THEME TOGGLE BUTTON ── */
+    #theme-toggle {
+      position: relative;
+      width: 52px; height: 28px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #1e3a5f, #0c4a6e);
+      border: 1.5px solid rgba(6,182,212,0.4);
+      cursor: pointer;
+      transition: all 0.4s ease;
+      flex-shrink: 0;
+    }
+    body.light-mode #theme-toggle {
+      background: linear-gradient(135deg, #bae6fd, #7dd3fc);
+      border-color: rgba(6,182,212,0.5);
+    }
+    #theme-toggle-thumb {
+      position: absolute;
+      top: 3px; left: 3px;
+      width: 20px; height: 20px;
+      border-radius: 9999px;
+      background: white;
+      transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px;
+    }
+    body.light-mode #theme-toggle-thumb { transform: translateX(24px); }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+    ::-webkit-scrollbar-thumb { background: #0891b2; border-radius: 3px; }
+
+    /* ── MOBILE BOTTOM NAV LIGHT ── */
+    #mobile-bottom-nav { background: var(--mob-nav-bg) !important; border-top-color: var(--nav-border) !important; transition: background 0.4s ease; }
+
+    /* ── LIGHT MODE SECTION OVERRIDES ── */
+    body.light-mode .bg-slate-950   { background: var(--bg-base) !important; }
+    body.light-mode .bg-slate-900   { background: #e0f2fe !important; }
+    body.light-mode .bg-slate-800   { background: #bae6fd !important; }
+    body.light-mode .border-slate-700, body.light-mode .border-slate-800 { border-color: rgba(6,182,212,0.25) !important; }
+    body.light-mode .text-slate-300 { color: #334155 !important; }
+    body.light-mode .text-slate-400 { color: #475569 !important; }
+    body.light-mode .text-slate-500 { color: #64748b !important; }
+    body.light-mode .text-white     { color: #0f172a !important; }
+    body.light-mode .bg-slate-900\/60, body.light-mode .bg-slate-900\/80, body.light-mode .bg-slate-900\/40, body.light-mode .bg-slate-800\/60 { background: rgba(255,255,255,0.85) !important; border-color: rgba(6,182,212,0.2) !important; }
+    body.light-mode .bg-slate-800\/60 { background: rgba(224,242,254,0.7) !important; }
+    body.light-mode footer { background: var(--footer-bg) !important; border-color: var(--footer-border) !important; }
+    body.light-mode footer .text-slate-500 { color: #475569 !important; }
+    body.light-mode footer .text-slate-600 { color: #334155 !important; }
+  </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0px}.-left-20{left:-5rem}.bottom-0{bottom:0px}.bottom-20{bottom:5rem}.bottom-40{bottom:10rem}.left-0{left:0px}.left-1\/2{left:50%}.left-16{left:4rem}.left-4{left:1rem}.right-0{right:0px}.right-1\/3{right:33.333333%}.right-10{right:2.5rem}.right-20{right:5rem}.top-0{top:0px}.top-1\/2{top:50%}.top-1\/3{top:33.333333%}.top-10{top:2.5rem}.top-24{top:6rem}.z-10{z-index:10}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.-mt-6{margin-top:-1.5rem}.mb-10{margin-bottom:2.5rem}.mb-12{margin-bottom:3rem}.mb-16{margin-bottom:4rem}.mb-2{margin-bottom:0.5rem}.mb-20{margin-bottom:5rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.mb-5{margin-bottom:1.25rem}.mb-6{margin-bottom:1.5rem}.mb-8{margin-bottom:2rem}.ml-2{margin-left:0.5rem}.ml-auto{margin-left:auto}.mr-1{margin-right:0.25rem}.mr-2{margin-right:0.5rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.mt-2{margin-top:0.5rem}.mt-20{margin-top:5rem}.mt-3{margin-top:0.75rem}.mt-4{margin-top:1rem}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-1\.5{height:0.375rem}.h-10{height:2.5rem}.h-12{height:3rem}.h-14{height:3.5rem}.h-16{height:4rem}.h-2{height:0.5rem}.h-20{height:5rem}.h-44{height:11rem}.h-6{height:1.5rem}.h-64{height:16rem}.h-7{height:1.75rem}.h-80{height:20rem}.h-9{height:2.25rem}.h-96{height:24rem}.h-full{height:100%}.min-h-screen{min-height:100vh}.w-1\.5{width:0.375rem}.w-10{width:2.5rem}.w-12{width:3rem}.w-14{width:3.5rem}.w-16{width:4rem}.w-2{width:0.5rem}.w-20{width:5rem}.w-44{width:11rem}.w-6{width:1.5rem}.w-64{width:16rem}.w-7{width:1.75rem}.w-80{width:20rem}.w-9{width:2.25rem}.w-96{width:24rem}.w-full{width:100%}.max-w-2xl{max-width:42rem}.max-w-4xl{max-width:56rem}.max-w-5xl{max-width:64rem}.max-w-6xl{max-width:72rem}.max-w-7xl{max-width:80rem}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.max-w-xl{max-width:36rem}.flex-1{flex:1 1 0%}.flex-shrink-0{flex-shrink:0}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.-translate-y-1\/2{--tw-translate-y:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.transform{transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes float{0%, 100%{transform:translateY(0px)}50%{transform:translateY(-20px)}}.animate-float{animation:float 6s ease-in-out infinite}@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite}.cursor-pointer{cursor:pointer}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.flex-col{flex-direction:column}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.justify-around{justify-content:space-around}.gap-1{gap:0.25rem}.gap-10{gap:2.5rem}.gap-2{gap:0.5rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.gap-6{gap:1.5rem}.gap-8{gap:2rem}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-6 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-x{border-left-width:1px;border-right-width:1px}.border-t{border-top-width:1px}.border-blue-500\/20{border-color:rgb(59 130 246 / 0.2)}.border-blue-500\/30{border-color:rgb(59 130 246 / 0.3)}.border-cyan-500\/20{border-color:rgb(6 182 212 / 0.2)}.border-cyan-500\/30{border-color:rgb(6 182 212 / 0.3)}.border-cyan-700\/30{border-color:rgb(14 116 144 / 0.3)}.border-cyan-700\/40{border-color:rgb(14 116 144 / 0.4)}.border-green-500\/30{border-color:rgb(34 197 94 / 0.3)}.border-indigo-500\/20{border-color:rgb(99 102 241 / 0.2)}.border-pink-500\/30{border-color:rgb(236 72 153 / 0.3)}.border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.border-slate-700\/50{border-color:rgb(51 65 85 / 0.5)}.border-slate-800{--tw-border-opacity:1;border-color:rgb(30 41 59 / var(--tw-border-opacity, 1))}.border-teal-500\/20{border-color:rgb(20 184 166 / 0.2)}.border-teal-500\/30{border-color:rgb(20 184 166 / 0.3)}.bg-blue-400\/10{background-color:rgb(96 165 250 / 0.1)}.bg-blue-500{--tw-bg-opacity:1;background-color:rgb(59 130 246 / var(--tw-bg-opacity, 1))}.bg-blue-600\/20{background-color:rgb(37 99 235 / 0.2)}.bg-cyan-400{--tw-bg-opacity:1;background-color:rgb(34 211 238 / var(--tw-bg-opacity, 1))}.bg-cyan-400\/10{background-color:rgb(34 211 238 / 0.1)}.bg-cyan-400\/20{background-color:rgb(34 211 238 / 0.2)}.bg-cyan-500\/20{background-color:rgb(6 182 212 / 0.2)}.bg-green-400{--tw-bg-opacity:1;background-color:rgb(74 222 128 / var(--tw-bg-opacity, 1))}.bg-green-600\/20{background-color:rgb(22 163 74 / 0.2)}.bg-pink-600\/20{background-color:rgb(219 39 119 / 0.2)}.bg-slate-800\/60{background-color:rgb(30 41 59 / 0.6)}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-slate-900\/40{background-color:rgb(15 23 42 / 0.4)}.bg-slate-900\/60{background-color:rgb(15 23 42 / 0.6)}.bg-slate-900\/80{background-color:rgb(15 23 42 / 0.8)}.bg-slate-950{--tw-bg-opacity:1;background-color:rgb(2 6 23 / var(--tw-bg-opacity, 1))}.bg-teal-300{--tw-bg-opacity:1;background-color:rgb(94 234 212 / var(--tw-bg-opacity, 1))}.bg-teal-400\/10{background-color:rgb(45 212 191 / 0.1)}.bg-transparent{background-color:transparent}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-gradient-to-b{background-image:linear-gradient(to bottom, var(--tw-gradient-stops))}.bg-gradient-to-br{background-image:linear-gradient(to bottom right, var(--tw-gradient-stops))}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.from-blue-400\/20{--tw-gradient-from:rgb(96 165 250 / 0.2) var(--tw-gradient-from-position);--tw-gradient-to:rgb(96 165 250 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-blue-500\/5{--tw-gradient-from:rgb(59 130 246 / 0.05) var(--tw-gradient-from-position);--tw-gradient-to:rgb(59 130 246 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-cyan-300{--tw-gradient-from:#67e8f9 var(--tw-gradient-from-position);--tw-gradient-to:rgb(103 232 249 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-cyan-400{--tw-gradient-from:#22d3ee var(--tw-gradient-from-position);--tw-gradient-to:rgb(34 211 238 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-cyan-400\/20{--tw-gradient-from:rgb(34 211 238 / 0.2) var(--tw-gradient-from-position);--tw-gradient-to:rgb(34 211 238 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-cyan-500{--tw-gradient-from:#06b6d4 var(--tw-gradient-from-position);--tw-gradient-to:rgb(6 182 212 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-cyan-500\/5{--tw-gradient-from:rgb(6 182 212 / 0.05) var(--tw-gradient-from-position);--tw-gradient-to:rgb(6 182 212 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-cyan-900{--tw-gradient-from:#164e63 var(--tw-gradient-from-position);--tw-gradient-to:rgb(22 78 99 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-cyan-900\/40{--tw-gradient-from:rgb(22 78 99 / 0.4) var(--tw-gradient-from-position);--tw-gradient-to:rgb(22 78 99 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-slate-800\/80{--tw-gradient-from:rgb(30 41 59 / 0.8) var(--tw-gradient-from-position);--tw-gradient-to:rgb(30 41 59 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-teal-400\/20{--tw-gradient-from:rgb(45 212 191 / 0.2) var(--tw-gradient-from-position);--tw-gradient-to:rgb(45 212 191 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-teal-500\/5{--tw-gradient-from:rgb(20 184 166 / 0.05) var(--tw-gradient-from-position);--tw-gradient-to:rgb(20 184 166 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-white{--tw-gradient-from:#fff var(--tw-gradient-from-position);--tw-gradient-to:rgb(255 255 255 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-yellow-400{--tw-gradient-from:#facc15 var(--tw-gradient-from-position);--tw-gradient-to:rgb(250 204 21 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.via-blue-300{--tw-gradient-to:rgb(147 197 253 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #93c5fd var(--tw-gradient-via-position), var(--tw-gradient-to)}.via-blue-900{--tw-gradient-to:rgb(30 58 138 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #1e3a8a var(--tw-gradient-via-position), var(--tw-gradient-to)}.via-cyan-100{--tw-gradient-to:rgb(207 250 254 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #cffafe var(--tw-gradient-via-position), var(--tw-gradient-to)}.to-amber-500{--tw-gradient-to:#f59e0b var(--tw-gradient-to-position)}.to-blue-400{--tw-gradient-to:#60a5fa var(--tw-gradient-to-position)}.to-blue-600{--tw-gradient-to:#2563eb var(--tw-gradient-to-position)}.to-blue-600\/20{--tw-gradient-to:rgb(37 99 235 / 0.2) var(--tw-gradient-to-position)}.to-blue-900\/40{--tw-gradient-to:rgb(30 58 138 / 0.4) var(--tw-gradient-to-position)}.to-cyan-200{--tw-gradient-to:#a5f3fc var(--tw-gradient-to-position)}.to-cyan-300{--tw-gradient-to:#67e8f9 var(--tw-gradient-to-position)}.to-cyan-600\/20{--tw-gradient-to:rgb(8 145 178 / 0.2) var(--tw-gradient-to-position)}.to-slate-900{--tw-gradient-to:#0f172a var(--tw-gradient-to-position)}.to-slate-900\/80{--tw-gradient-to:rgb(15 23 42 / 0.8) var(--tw-gradient-to-position)}.to-teal-200{--tw-gradient-to:#99f6e4 var(--tw-gradient-to-position)}.to-teal-600\/20{--tw-gradient-to:rgb(13 148 136 / 0.2) var(--tw-gradient-to-position)}.to-transparent{--tw-gradient-to:transparent var(--tw-gradient-to-position)}.bg-clip-text{-webkit-background-clip:text;background-clip:text}.p-1\.5{padding:0.375rem}.p-10{padding:2.5rem}.p-3{padding:0.75rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.p-8{padding:2rem}.px-10{padding-left:2.5rem;padding-right:2.5rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-10{padding-top:2.5rem;padding-bottom:2.5rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-24{padding-top:6rem;padding-bottom:6rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.py-32{padding-top:8rem;padding-bottom:8rem}.py-4{padding-top:1rem;padding-bottom:1rem}.pb-4{padding-bottom:1rem}.pl-11{padding-left:2.75rem}.pt-20{padding-top:5rem}.pt-4{padding-top:1rem}.text-center{text-align:center}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-4xl{font-size:2.25rem;line-height:2.5rem}.text-5xl{font-size:3rem;line-height:1}.text-6xl{font-size:3.75rem;line-height:1}.text-8xl{font-size:6rem;line-height:1}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-none{line-height:1}.leading-relaxed{line-height:1.625}.tracking-tight{letter-spacing:-0.025em}.tracking-wide{letter-spacing:0.025em}.tracking-widest{letter-spacing:0.1em}.text-blue-300\/20{color:rgb(147 197 253 / 0.2)}.text-blue-400{--tw-text-opacity:1;color:rgb(96 165 250 / var(--tw-text-opacity, 1))}.text-blue-500{--tw-text-opacity:1;color:rgb(59 130 246 / var(--tw-text-opacity, 1))}.text-cyan-300{--tw-text-opacity:1;color:rgb(103 232 249 / var(--tw-text-opacity, 1))}.text-cyan-300\/20{color:rgb(103 232 249 / 0.2)}.text-cyan-400{--tw-text-opacity:1;color:rgb(34 211 238 / var(--tw-text-opacity, 1))}.text-cyan-500{--tw-text-opacity:1;color:rgb(6 182 212 / var(--tw-text-opacity, 1))}.text-green-400{--tw-text-opacity:1;color:rgb(74 222 128 / var(--tw-text-opacity, 1))}.text-indigo-400{--tw-text-opacity:1;color:rgb(129 140 248 / var(--tw-text-opacity, 1))}.text-pink-400{--tw-text-opacity:1;color:rgb(244 114 182 / var(--tw-text-opacity, 1))}.text-purple-400{--tw-text-opacity:1;color:rgb(192 132 252 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-teal-200\/15{color:rgb(153 246 228 / 0.15)}.text-teal-400{--tw-text-opacity:1;color:rgb(45 212 191 / var(--tw-text-opacity, 1))}.text-teal-500{--tw-text-opacity:1;color:rgb(20 184 166 / var(--tw-text-opacity, 1))}.text-transparent{color:transparent}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.placeholder-slate-500::placeholder{--tw-placeholder-opacity:1;color:rgb(100 116 139 / var(--tw-placeholder-opacity, 1))}.accent-cyan-500{accent-color:#06b6d4}.opacity-0{opacity:0}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-cyan-500\/10{--tw-shadow-color:rgb(6 182 212 / 0.1);--tw-shadow:var(--tw-shadow-colored)}.outline-none{outline:2px solid transparent;outline-offset:2px}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-colors{transition-property:color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-opacity{transition-property:opacity;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-200{transition-duration:200ms}.duration-300{transition-duration:300ms}.hover\:-translate-y-2:hover{--tw-translate-y:-0.5rem;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.hover\:scale-105:hover{--tw-scale-x:1.05;--tw-scale-y:1.05;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.hover\:scale-\[1\.02\]:hover{--tw-scale-x:1.02;--tw-scale-y:1.02;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.hover\:border-blue-400\/40:hover{border-color:rgb(96 165 250 / 0.4)}.hover\:border-blue-500\/50:hover{border-color:rgb(59 130 246 / 0.5)}.hover\:border-cyan-400\/40:hover{border-color:rgb(34 211 238 / 0.4)}.hover\:border-cyan-500\/50:hover{border-color:rgb(6 182 212 / 0.5)}.hover\:border-cyan-700\/50:hover{border-color:rgb(14 116 144 / 0.5)}.hover\:border-green-500\/50:hover{border-color:rgb(34 197 94 / 0.5)}.hover\:border-indigo-400\/40:hover{border-color:rgb(129 140 248 / 0.4)}.hover\:border-pink-500\/50:hover{border-color:rgb(236 72 153 / 0.5)}.hover\:border-teal-400\/40:hover{border-color:rgb(45 212 191 / 0.4)}.hover\:border-teal-500\/50:hover{border-color:rgb(20 184 166 / 0.5)}.hover\:bg-slate-800\/60:hover{background-color:rgb(30 41 59 / 0.6)}.hover\:bg-white\/20:hover{background-color:rgb(255 255 255 / 0.2)}.hover\:from-cyan-400:hover{--tw-gradient-from:#22d3ee var(--tw-gradient-from-position);--tw-gradient-to:rgb(34 211 238 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.hover\:to-blue-500:hover{--tw-gradient-to:#3b82f6 var(--tw-gradient-to-position)}.hover\:text-cyan-300:hover{--tw-text-opacity:1;color:rgb(103 232 249 / var(--tw-text-opacity, 1))}.hover\:text-slate-400:hover{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.focus\:border-cyan-500:focus{--tw-border-opacity:1;border-color:rgb(6 182 212 / var(--tw-border-opacity, 1))}.active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.group:focus-within .group-focus-within\:text-cyan-400{--tw-text-opacity:1;color:rgb(34 211 238 / var(--tw-text-opacity, 1))}.group:hover .group-hover\:translate-x-1{--tw-translate-x:0.25rem;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.group:hover .group-hover\:scale-110{--tw-scale-x:1.1;--tw-scale-y:1.1;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.group:hover .group-hover\:text-blue-400{--tw-text-opacity:1;color:rgb(96 165 250 / var(--tw-text-opacity, 1))}.group:hover .group-hover\:text-green-400{--tw-text-opacity:1;color:rgb(74 222 128 / var(--tw-text-opacity, 1))}.group:hover .group-hover\:text-pink-400{--tw-text-opacity:1;color:rgb(244 114 182 / var(--tw-text-opacity, 1))}.group:hover .group-hover\:opacity-100{opacity:1}@media (min-width: 640px){.sm\:flex-row{flex-direction:row}}@media (min-width: 768px){.md\:mb-0{margin-bottom:0px}.md\:flex{display:flex}.md\:hidden{display:none}.md\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.md\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.md\:grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.md\:flex-row{flex-direction:row}.md\:p-14{padding:3.5rem}.md\:text-3xl{font-size:1.875rem;line-height:2.25rem}.md\:text-5xl{font-size:3rem;line-height:1}.md\:text-7xl{font-size:4.5rem;line-height:1}.md\:text-xl{font-size:1.25rem;line-height:1.75rem}}@media (min-width: 1024px){.lg\:text-8xl{font-size:6rem;line-height:1}}</style></head>
+<body class="bg-slate-950 text-white min-h-screen">
+
+  <!-- ── NAVBAR ── -->
+  <nav class="nav-blur fixed top-0 left-0 right-0 z-50 px-6 py-4">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <!-- Logo -->
+      <div class="flex items-center gap-2 cursor-pointer" onclick="showPage(&#39;home&#39;)">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center">
+          <i class="fa-solid fa-droplet text-white text-base"></i>
+        </div>
+        <span class="text-xl font-bold bg-gradient-to-r from-cyan-300 to-blue-400 bg-clip-text text-transparent tracking-tight">Aqua_Quest</span>
+      </div>
+
+      <!-- Desktop Links -->
+      <ul class="hidden md:flex items-center gap-8">
+        <li><a href="file:///C:/Users/azizo/Downloads/index%20(3).html#" onclick="showPage(&#39;home&#39;)" class="text-slate-300 hover:text-cyan-300 text-sm font-medium transition-colors duration-200">Home</a></li>
+        <li><a href="file:///C:/Users/azizo/Downloads/index%20(3).html#" onclick="showPage(&#39;game&#39;)" class="text-slate-300 hover:text-cyan-300 text-sm font-medium transition-colors duration-200">Play Game</a></li>
+        <li><a href="file:///C:/Users/azizo/Downloads/index%20(3).html#" onclick="showPage(&#39;about&#39;)" class="text-slate-300 hover:text-cyan-300 text-sm font-medium transition-colors duration-200">About Us</a></li>
+        <li><a href="file:///C:/Users/azizo/Downloads/index%20(3).html#" onclick="showPage(&#39;contact&#39;)" class="text-slate-300 hover:text-cyan-300 text-sm font-medium transition-colors duration-200">Contact</a></li>
+      </ul>
+
+      <!-- CTA + Theme Toggle + Mobile Menu -->
+      <div class="flex items-center gap-3">
+        <!-- Theme Toggle -->
+        <button id="theme-toggle" onclick="toggleTheme()" title="Toggle dark/light mode" aria-label="Toggle theme">
+          <div id="theme-toggle-thumb">
+            <span id="theme-icon">🌙</span>
+          </div>
+        </button>
+
+        <button onclick="showPage(&#39;auth&#39;)" class="glow-btn bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition-all duration-300 transform hover:scale-105">
+          Join Now
+        </button>
+        <button class="md:hidden text-slate-300 hover:text-white" onclick="toggleMobileMenu()">
+          <i class="fa-solid fa-bars text-xl"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="md:hidden hidden mt-4 pb-4 border-t border-slate-700/50">
+      <ul class="flex flex-col gap-3 pt-4">
+        <li><a href="file:///C:/Users/azizo/Downloads/index%20(3).html#" onclick="showPage(&#39;home&#39;); toggleMobileMenu()" class="block text-slate-300 hover:text-cyan-300 text-sm font-medium px-2 transition-colors">Home</a></li>
+        <li><a href="file:///C:/Users/azizo/Downloads/index%20(3).html#" onclick="showPage(&#39;game&#39;); toggleMobileMenu()" class="block text-slate-300 hover:text-cyan-300 text-sm font-medium px-2 transition-colors">Play Game</a></li>
+        <li><a href="file:///C:/Users/azizo/Downloads/index%20(3).html#" onclick="showPage(&#39;about&#39;); toggleMobileMenu()" class="block text-slate-300 hover:text-cyan-300 text-sm font-medium px-2 transition-colors">About Us</a></li>
+        <li><a href="file:///C:/Users/azizo/Downloads/index%20(3).html#" onclick="showPage(&#39;contact&#39;); toggleMobileMenu()" class="block text-slate-300 hover:text-cyan-300 text-sm font-medium px-2 transition-colors">Contact</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- ── MAIN ── -->
+  <main class="pt-20">
+
+    <!-- ══ HOME PAGE ══ -->
+    <section id="home" class="page-section active">
+
+      <!-- Hero -->
+      <div class="relative wave-bg min-h-screen flex items-center justify-center overflow-hidden wave-divider">
+        <!-- Blobs -->
+        <div class="hero-blob w-96 h-96 bg-cyan-400 top-10 -left-20" style="position:absolute;"></div>
+        <div class="hero-blob w-80 h-80 bg-blue-500 bottom-20 right-10" style="position:absolute;"></div>
+        <div class="hero-blob w-64 h-64 bg-teal-300 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" style="position:absolute;"></div>
+
+        <!-- Floating droplets decoration -->
+        <div class="absolute top-24 right-20 text-cyan-300/20 text-8xl animate-float" style="animation-delay:0s;">
+          <i class="fa-solid fa-droplet"></i>
+        </div>
+        <div class="absolute bottom-40 left-16 text-blue-300/20 text-6xl animate-float" style="animation-delay:2s;">
+          <i class="fa-solid fa-droplet"></i>
+        </div>
+        <div class="absolute top-1/3 right-1/3 text-teal-200/15 text-4xl animate-float" style="animation-delay:4s;">
+          <i class="fa-solid fa-droplet"></i>
+        </div>
+
+        <!-- Hero Content -->
+        <div class="relative z-10 text-center px-6 max-w-4xl mx-auto">
+          <div class="inline-flex items-center gap-2 glass rounded-full px-4 py-2 text-cyan-300 text-sm font-medium mb-8">
+            <span class="w-2 h-2 bg-cyan-400 rounded-full animate-pulse"></span>
+            S4S Hackathon Winner · Pre-Incubation Phase
+          </div>
+          <h1 class="text-5xl md:text-7xl lg:text-8xl font-extrabold leading-none mb-6">
+            <span class="bg-gradient-to-r from-white via-cyan-100 to-cyan-300 bg-clip-text text-transparent">Every Drop</span>
+            <br>
+            <span class="bg-gradient-to-r from-cyan-300 via-blue-300 to-teal-200 bg-clip-text text-transparent">Counts</span>
+          </h1>
+          <p class="text-slate-300 text-lg md:text-xl max-w-2xl mx-auto mb-10 leading-relaxed">
+            Join the mission to save water through interactive challenges and gamified learning. Built by <span class="text-cyan-300 font-semibold">Infinite Loop</span>.
+          </p>
+          <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            <button onclick="showPage(&#39;game&#39;)" class="glow-btn bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold px-10 py-4 rounded-2xl text-lg transition-all duration-300 transform hover:scale-105">
+              <i class="fa-solid fa-play mr-2"></i> Start Saving
+            </button>
+            <button onclick="showPage(&#39;about&#39;)" class="glass text-white font-semibold px-10 py-4 rounded-2xl text-lg hover:bg-white/20 transition-all duration-300">
+              Learn More <i class="fa-solid fa-arrow-right ml-2"></i>
+            </button>
+          </div>
+
+          <!-- Stats -->
+          <div class="grid grid-cols-3 gap-6 mt-20 max-w-lg mx-auto">
+            <div class="text-center">
+              <div class="text-3xl font-bold text-cyan-300">3+</div>
+              <div class="text-slate-400 text-xs mt-1">Mini Games</div>
+            </div>
+            <div class="text-center border-x border-slate-700/50">
+              <div class="text-3xl font-bold text-cyan-300">100%</div>
+              <div class="text-slate-400 text-xs mt-1">Free to Play</div>
+            </div>
+            <div class="text-center">
+              <div class="text-3xl font-bold text-cyan-300">🇹🇳</div>
+              <div class="text-slate-400 text-xs mt-1">Made in Tunisia</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- About Section -->
+      <div class="bg-slate-950 py-24 px-6">
+        <div class="max-w-6xl mx-auto">
+          <div class="text-center mb-16">
+            <span class="text-cyan-400 text-sm font-semibold tracking-widest uppercase">What is it?</span>
+            <h2 class="text-4xl md:text-5xl font-bold mt-3 bg-gradient-to-r from-white to-cyan-200 bg-clip-text text-transparent">About Aqua_Quest</h2>
+          </div>
+
+          <div class="grid md:grid-cols-2 gap-8 items-center">
+            <div class="space-y-6">
+              <p class="text-slate-300 text-lg leading-relaxed">
+                <strong class="text-white">Aqua_Quest</strong> is an educational game designed to raise awareness around water conservation. Players complete short, engaging challenges — from fixing leaks and managing rain harvesters to optimizing household water use.
+              </p>
+              <p class="text-slate-400 leading-relaxed">
+                The game blends simple mechanics, real-world tips, and measurable progress so players can turn in-game habits into real-life actions.
+              </p>
+              <button onclick="showPage(&#39;game&#39;)" class="inline-flex items-center gap-2 text-cyan-400 hover:text-cyan-300 font-semibold transition-colors group">
+                Explore Games <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+              <div class="glass rounded-2xl p-6 border border-cyan-500/20 hover:border-cyan-400/40 transition-colors">
+                <i class="fa-solid fa-bolt text-cyan-400 text-2xl mb-4"></i>
+                <h4 class="font-semibold text-white mb-2">Quick Sessions</h4>
+                <p class="text-slate-400 text-sm">2–5 min mini-games designed for busy learners.</p>
+              </div>
+              <div class="glass rounded-2xl p-6 border border-blue-500/20 hover:border-blue-400/40 transition-colors">
+                <i class="fa-solid fa-trophy text-blue-400 text-2xl mb-4"></i>
+                <h4 class="font-semibold text-white mb-2">Earn Rewards</h4>
+                <p class="text-slate-400 text-sm">Badges, leaderboards and community milestones.</p>
+              </div>
+              <div class="glass rounded-2xl p-6 border border-teal-500/20 hover:border-teal-400/40 transition-colors">
+                <i class="fa-solid fa-earth-africa text-teal-400 text-2xl mb-4"></i>
+                <h4 class="font-semibold text-white mb-2">Real Impact</h4>
+                <p class="text-slate-400 text-sm">Track water saved and share with your community.</p>
+              </div>
+              <div class="glass rounded-2xl p-6 border border-indigo-500/20 hover:border-indigo-400/40 transition-colors">
+                <i class="fa-solid fa-lightbulb text-indigo-400 text-2xl mb-4"></i>
+                <h4 class="font-semibold text-white mb-2">Practical Tips</h4>
+                <p class="text-slate-400 text-sm">Real-world advice after every challenge.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Why it matters -->
+          <div class="mt-20 rounded-3xl bg-gradient-to-r from-cyan-900/40 to-blue-900/40 border border-cyan-700/30 p-10 text-center">
+            <i class="fa-solid fa-globe text-cyan-400 text-4xl mb-6"></i>
+            <h3 class="text-2xl font-bold mb-4">Why It Matters</h3>
+            <p class="text-slate-300 max-w-2xl mx-auto leading-relaxed">
+              Water scarcity affects millions globally. By making learning playful, Aqua_Quest nudges players to adopt everyday habits that reduce waste — shorter showers, repaired leaks, smarter irrigation — while tracking collective impact across communities.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ GAME PAGE ══ -->
+    <section id="game" class="page-section">
+      <div class="min-h-screen bg-slate-950 py-32 px-6">
+        <div class="max-w-6xl mx-auto">
+          <div class="text-center mb-16">
+            <span class="text-cyan-400 text-sm font-semibold tracking-widest uppercase">Choose Your Mission</span>
+            <h2 class="text-4xl md:text-5xl font-bold mt-3 bg-gradient-to-r from-white to-cyan-200 bg-clip-text text-transparent">Select Your Challenge</h2>
+            <p class="text-slate-400 mt-4 max-w-xl mx-auto">Each mini-game teaches a real-world water conservation skill. Complete them all to become an Aqua Guardian.</p>
+          </div>
+
+          <!-- Game Cards -->
+          <div class="grid md:grid-cols-3 gap-8 mb-20">
+            <!-- Card 1 -->
+            <div class="card-glow group relative rounded-3xl bg-gradient-to-b from-slate-800/80 to-slate-900/80 border border-slate-700/50 hover:border-cyan-500/50 p-8 cursor-pointer transition-all duration-400 hover:-translate-y-2" onclick="startGame(&#39;Leak Fixer&#39;)">
+              <div class="absolute inset-0 rounded-3xl bg-gradient-to-b from-cyan-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+              <div class="relative z-10">
+                <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-400/20 to-cyan-600/20 border border-cyan-500/30 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
+                  <i class="fa-solid fa-wrench text-cyan-400 text-2xl"></i>
+                </div>
+                <span class="text-xs font-semibold text-cyan-400 tracking-widest uppercase bg-cyan-400/10 px-3 py-1 rounded-full">Level 1</span>
+                <h3 class="text-2xl font-bold text-white mt-4 mb-3">Leak Fixer</h3>
+                <p class="text-slate-400 leading-relaxed mb-6">Find and fix leaks in the city's pipes before water is wasted. Race against the clock.</p>
+                <div class="flex items-center gap-4 text-sm text-slate-500">
+                  <span><i class="fa-solid fa-clock text-cyan-500 mr-1"></i>3 min</span>
+                  <span><i class="fa-solid fa-star text-cyan-500 mr-1"></i>Easy</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="card-glow group relative rounded-3xl bg-gradient-to-b from-slate-800/80 to-slate-900/80 border border-slate-700/50 hover:border-blue-500/50 p-8 cursor-pointer transition-all duration-400 hover:-translate-y-2" onclick="startGame(&#39;Rain Harvest&#39;)">
+              <div class="absolute inset-0 rounded-3xl bg-gradient-to-b from-blue-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+              <div class="relative z-10">
+                <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-400/20 to-blue-600/20 border border-blue-500/30 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
+                  <i class="fa-solid fa-cloud-rain text-blue-400 text-2xl"></i>
+                </div>
+                <span class="text-xs font-semibold text-blue-400 tracking-widest uppercase bg-blue-400/10 px-3 py-1 rounded-full">Level 2</span>
+                <h3 class="text-2xl font-bold text-white mt-4 mb-3">Rain Harvest</h3>
+                <p class="text-slate-400 leading-relaxed mb-6">Manage your water tanks during a storm. Fill them efficiently without overflow.</p>
+                <div class="flex items-center gap-4 text-sm text-slate-500">
+                  <span><i class="fa-solid fa-clock text-blue-500 mr-1"></i>5 min</span>
+                  <span><i class="fa-solid fa-star text-blue-500 mr-1"></i>Medium</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 3 -->
+            <div class="card-glow group relative rounded-3xl bg-gradient-to-b from-slate-800/80 to-slate-900/80 border border-slate-700/50 hover:border-teal-500/50 p-8 cursor-pointer transition-all duration-400 hover:-translate-y-2" onclick="startGame(&#39;Eco Shower&#39;)">
+              <div class="absolute inset-0 rounded-3xl bg-gradient-to-b from-teal-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+              <div class="relative z-10">
+                <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-teal-400/20 to-teal-600/20 border border-teal-500/30 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
+                  <i class="fa-solid fa-shower text-teal-400 text-2xl"></i>
+                </div>
+                <span class="text-xs font-semibold text-teal-400 tracking-widest uppercase bg-teal-400/10 px-3 py-1 rounded-full">Level 3</span>
+                <h3 class="text-2xl font-bold text-white mt-4 mb-3">Eco Shower</h3>
+                <p class="text-slate-400 leading-relaxed mb-6">Keep your shower under 5 minutes. Every second counts — can you beat your record?</p>
+                <div class="flex items-center gap-4 text-sm text-slate-500">
+                  <span><i class="fa-solid fa-clock text-teal-500 mr-1"></i>5 min</span>
+                  <span><i class="fa-solid fa-star text-teal-500 mr-1"></i>Hard</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Features + How to Play -->
+          <div class="grid md:grid-cols-2 gap-8">
+            <div class="rounded-3xl bg-slate-900/60 border border-slate-700/50 p-8">
+              <h3 class="text-xl font-bold text-white mb-6 flex items-center gap-3">
+                <i class="fa-solid fa-star text-cyan-400"></i> Game Features
+              </h3>
+              <ul class="space-y-4">
+                <li class="flex items-start gap-3 text-slate-300">
+                  <span class="w-6 h-6 rounded-full bg-cyan-400/20 flex items-center justify-center flex-shrink-0 mt-0.5"><i class="fa-solid fa-check text-cyan-400 text-xs"></i></span>
+                  Short, focused mini-games (2–5 minutes) to teach practical conservation skills.
+                </li>
+                <li class="flex items-start gap-3 text-slate-300">
+                  <span class="w-6 h-6 rounded-full bg-cyan-400/20 flex items-center justify-center flex-shrink-0 mt-0.5"><i class="fa-solid fa-check text-cyan-400 text-xs"></i></span>
+                  Progress tracking with badges and leaderboards for friendly competition.
+                </li>
+                <li class="flex items-start gap-3 text-slate-300">
+                  <span class="w-6 h-6 rounded-full bg-cyan-400/20 flex items-center justify-center flex-shrink-0 mt-0.5"><i class="fa-solid fa-check text-cyan-400 text-xs"></i></span>
+                  Real-world tips after each level to apply at home.
+                </li>
+                <li class="flex items-start gap-3 text-slate-300">
+                  <span class="w-6 h-6 rounded-full bg-cyan-400/20 flex items-center justify-center flex-shrink-0 mt-0.5"><i class="fa-solid fa-check text-cyan-400 text-xs"></i></span>
+                  Community goals: pool contributions to unlock shared rewards.
+                </li>
+              </ul>
+            </div>
+
+            <div class="rounded-3xl bg-slate-900/60 border border-slate-700/50 p-8">
+              <h3 class="text-xl font-bold text-white mb-6 flex items-center gap-3">
+                <i class="fa-solid fa-gamepad text-blue-400"></i> How to Play
+              </h3>
+              <ol class="space-y-4">
+                <li class="flex items-start gap-4 text-slate-300">
+                  <span class="w-7 h-7 rounded-full bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center flex-shrink-0 text-xs font-bold">1</span>
+                  Choose a challenge from the dashboard above.
+                </li>
+                <li class="flex items-start gap-4 text-slate-300">
+                  <span class="w-7 h-7 rounded-full bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center flex-shrink-0 text-xs font-bold">2</span>
+                  Complete mini-game objectives — speed and efficiency earn extra points.
+                </li>
+                <li class="flex items-start gap-4 text-slate-300">
+                  <span class="w-7 h-7 rounded-full bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center flex-shrink-0 text-xs font-bold">3</span>
+                  Review practical tips at the end and claim your rewards.
+                </li>
+                <li class="flex items-start gap-4 text-slate-300">
+                  <span class="w-7 h-7 rounded-full bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center flex-shrink-0 text-xs font-bold">4</span>
+                  Track your cumulative water savings in your profile.
+                </li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ ABOUT PAGE ══ -->
+    <section id="about" class="page-section">
+      <div class="min-h-screen bg-slate-950 py-32 px-6">
+        <div class="max-w-5xl mx-auto">
+          <!-- Header -->
+          <div class="text-center mb-16">
+            <span class="text-cyan-400 text-sm font-semibold tracking-widest uppercase">Our Story</span>
+            <h2 class="text-4xl md:text-5xl font-bold mt-3 bg-gradient-to-r from-white to-cyan-200 bg-clip-text text-transparent">About S4S Winners</h2>
+          </div>
+
+          <!-- Trophy Banner -->
+          <div class="relative rounded-3xl overflow-hidden mb-12">
+            <div class="bg-gradient-to-r from-cyan-900 via-blue-900 to-slate-900 border border-cyan-700/40 p-10 md:p-14 text-center">
+              <div class="w-20 h-20 rounded-3xl bg-gradient-to-br from-yellow-400 to-amber-500 flex items-center justify-center mx-auto mb-6 shadow-lg">
+                <i class="fa-solid fa-trophy text-white text-3xl"></i>
+              </div>
+              <h3 class="text-2xl md:text-3xl font-bold text-white mb-4">S4S Hackathon Pre-Incubation Winners</h3>
+              <p class="text-slate-300 max-w-2xl mx-auto leading-relaxed">
+                We are the proud winners of the S4S Hackathon Pre-incubation program. <strong class="text-white">Aqua_Quest</strong> is our flagship project designed to tackle water scarcity through education and gamification.
+              </p>
+            </div>
+          </div>
+
+          <!-- Mission + Team Grid -->
+          <div class="grid md:grid-cols-2 gap-8 mb-12">
+            <div class="rounded-3xl bg-slate-900/60 border border-slate-700/50 p-8">
+              <i class="fa-solid fa-bullseye text-cyan-400 text-3xl mb-5"></i>
+              <h3 class="text-xl font-bold text-white mb-4">Our Mission</h3>
+              <p class="text-slate-300 leading-relaxed">
+                To make water conservation a daily habit by turning it into a fun, addictive experience. We believe small actions, multiplied by millions of players, create massive real-world impact.
+              </p>
+            </div>
+
+            <div class="rounded-3xl bg-slate-900/60 border border-slate-700/50 p-8">
+              <i class="fa-solid fa-people-group text-blue-400 text-3xl mb-5"></i>
+              <h3 class="text-xl font-bold text-white mb-4">Team &amp; Partners</h3>
+              <p class="text-slate-300 leading-relaxed">
+                <strong class="text-white">Infinite Loop</strong> — a passionate team of designers and developers partnered with local NGOs and schools to pilot community challenges across Tunisia.
+              </p>
+            </div>
+          </div>
+
+          <!-- Values -->
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div class="rounded-2xl bg-slate-900/40 border border-slate-800 p-6 text-center hover:border-cyan-700/50 transition-colors">
+              <i class="fa-solid fa-leaf text-green-400 text-2xl mb-3"></i>
+              <div class="text-sm font-semibold text-white">Eco-First</div>
+            </div>
+            <div class="rounded-2xl bg-slate-900/40 border border-slate-800 p-6 text-center hover:border-cyan-700/50 transition-colors">
+              <i class="fa-solid fa-graduation-cap text-cyan-400 text-2xl mb-3"></i>
+              <div class="text-sm font-semibold text-white">Educational</div>
+            </div>
+            <div class="rounded-2xl bg-slate-900/40 border border-slate-800 p-6 text-center hover:border-cyan-700/50 transition-colors">
+              <i class="fa-solid fa-handshake text-blue-400 text-2xl mb-3"></i>
+              <div class="text-sm font-semibold text-white">Community</div>
+            </div>
+            <div class="rounded-2xl bg-slate-900/40 border border-slate-800 p-6 text-center hover:border-cyan-700/50 transition-colors">
+              <i class="fa-solid fa-rocket text-purple-400 text-2xl mb-3"></i>
+              <div class="text-sm font-semibold text-white">Innovative</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ AUTH PAGE ══ -->
+    <section id="auth" class="page-section">
+      <div class="min-h-screen bg-slate-950 flex items-center justify-center py-32 px-6">
+        <div class="w-full max-w-md">
+          <!-- Logo top -->
+          <div class="text-center mb-8">
+            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center mx-auto mb-4">
+              <i class="fa-solid fa-droplet text-white text-2xl"></i>
+            </div>
+            <p class="text-slate-400 text-sm">Join the water conservation mission</p>
+          </div>
+
+          <!-- Card -->
+          <div class="rounded-3xl bg-slate-900/80 border border-slate-700/50 p-8 backdrop-blur-sm">
+            <!-- Tabs -->
+            <div class="flex rounded-2xl bg-slate-800/60 p-1.5 mb-8">
+              <button id="tab-login" onclick="switchAuth(&#39;login&#39;)" class="flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 tab-active">Login</button>
+              <button id="tab-signup" onclick="switchAuth(&#39;signup&#39;)" class="flex-1 py-2.5 rounded-xl text-sm font-semibold text-slate-400 hover:text-white transition-all duration-300">Sign Up</button>
+            </div>
+
+            <!-- Login Form -->
+            <div id="login-form">
+              <h3 class="text-2xl font-bold text-white mb-6">Welcome Back 👋</h3>
+              <div class="space-y-4">
+                <div class="group">
+                  <label class="block text-xs font-semibold text-slate-400 mb-2 uppercase tracking-wide">Email Address</label>
+                  <div class="relative">
+                    <i class="fa-solid fa-envelope absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-cyan-400 transition-colors text-sm"></i>
+                    <input type="email" placeholder="you@example.com" class="w-full bg-slate-800/60 border border-slate-700 focus:border-cyan-500 text-white placeholder-slate-500 rounded-xl px-4 py-3 pl-11 text-sm outline-none transition-all duration-200">
+                  </div>
+                </div>
+                <div class="group">
+                  <label class="block text-xs font-semibold text-slate-400 mb-2 uppercase tracking-wide">Password</label>
+                  <div class="relative">
+                    <i class="fa-solid fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-cyan-400 transition-colors text-sm"></i>
+                    <input type="password" placeholder="••••••••" class="w-full bg-slate-800/60 border border-slate-700 focus:border-cyan-500 text-white placeholder-slate-500 rounded-xl px-4 py-3 pl-11 text-sm outline-none transition-all duration-200">
+                  </div>
+                </div>
+                <div class="flex items-center justify-between text-sm">
+                  <label class="flex items-center gap-2 text-slate-400 cursor-pointer">
+                    <input type="checkbox" class="accent-cyan-500"> Remember me
+                  </label>
+                  <a href="file:///C:/Users/azizo/Downloads/index%20(3).html#" class="text-cyan-400 hover:text-cyan-300 transition-colors">Forgot password?</a>
+                </div>
+                <button type="button" class="glow-btn w-full bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold py-3.5 rounded-xl mt-2 transition-all duration-300 hover:scale-[1.02]">
+                  Login <i class="fa-solid fa-arrow-right ml-2"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Signup Form -->
+            <div id="signup-form" style="display:none;">
+              <h3 class="text-2xl font-bold text-white mb-6">Create Account 🚀</h3>
+              <div class="space-y-4">
+                <div class="group">
+                  <label class="block text-xs font-semibold text-slate-400 mb-2 uppercase tracking-wide">Full Name</label>
+                  <div class="relative">
+                    <i class="fa-solid fa-user absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-cyan-400 transition-colors text-sm"></i>
+                    <input type="text" placeholder="Your name" class="w-full bg-slate-800/60 border border-slate-700 focus:border-cyan-500 text-white placeholder-slate-500 rounded-xl px-4 py-3 pl-11 text-sm outline-none transition-all duration-200">
+                  </div>
+                </div>
+                <div class="group">
+                  <label class="block text-xs font-semibold text-slate-400 mb-2 uppercase tracking-wide">Email Address</label>
+                  <div class="relative">
+                    <i class="fa-solid fa-envelope absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-cyan-400 transition-colors text-sm"></i>
+                    <input type="email" placeholder="you@example.com" class="w-full bg-slate-800/60 border border-slate-700 focus:border-cyan-500 text-white placeholder-slate-500 rounded-xl px-4 py-3 pl-11 text-sm outline-none transition-all duration-200">
+                  </div>
+                </div>
+                <div class="group">
+                  <label class="block text-xs font-semibold text-slate-400 mb-2 uppercase tracking-wide">Password</label>
+                  <div class="relative">
+                    <i class="fa-solid fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-cyan-400 transition-colors text-sm"></i>
+                    <input type="password" placeholder="Create a password" class="w-full bg-slate-800/60 border border-slate-700 focus:border-cyan-500 text-white placeholder-slate-500 rounded-xl px-4 py-3 pl-11 text-sm outline-none transition-all duration-200">
+                  </div>
+                </div>
+                <button type="button" class="glow-btn w-full bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold py-3.5 rounded-xl mt-2 transition-all duration-300 hover:scale-[1.02]">
+                  Create Account <i class="fa-solid fa-arrow-right ml-2"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ CONTACT PAGE ══ -->
+    <section id="contact" class="page-section">
+      <div class="min-h-screen bg-slate-950 py-32 px-6">
+        <div class="max-w-4xl mx-auto">
+          <div class="text-center mb-16">
+            <span class="text-cyan-400 text-sm font-semibold tracking-widest uppercase">Get In Touch</span>
+            <h2 class="text-4xl md:text-5xl font-bold mt-3 bg-gradient-to-r from-white to-cyan-200 bg-clip-text text-transparent">Connect With Us</h2>
+            <p class="text-slate-400 mt-4">Follow our journey and join the conversation.</p>
+          </div>
+
+          <div class="grid md:grid-cols-2 gap-10 items-start">
+            <!-- Social Links -->
+            <div class="space-y-4">
+              <h3 class="text-lg font-semibold text-white mb-6">Follow Aqua_Quest</h3>
+              <a href="file:///C:/Users/azizo/Downloads/index%20(3).html#" class="flex items-center gap-4 rounded-2xl bg-slate-900/60 border border-slate-700/50 p-5 hover:border-blue-500/50 hover:bg-slate-800/60 transition-all duration-300 group">
+                <div class="w-12 h-12 rounded-xl bg-blue-600/20 border border-blue-500/30 flex items-center justify-center group-hover:scale-110 transition-transform">
+                  <i class="fa-brands fa-facebook text-blue-400 text-xl"></i>
+                </div>
+                <div>
+                  <div class="font-semibold text-white">Facebook</div>
+                  <div class="text-sm text-slate-400">Follow our page</div>
+                </div>
+                <i class="fa-solid fa-arrow-right ml-auto text-slate-600 group-hover:text-blue-400 group-hover:translate-x-1 transition-all"></i>
+              </a>
+
+              <a href="file:///C:/Users/azizo/Downloads/index%20(3).html#" class="flex items-center gap-4 rounded-2xl bg-slate-900/60 border border-slate-700/50 p-5 hover:border-green-500/50 hover:bg-slate-800/60 transition-all duration-300 group">
+                <div class="w-12 h-12 rounded-xl bg-green-600/20 border border-green-500/30 flex items-center justify-center group-hover:scale-110 transition-transform">
+                  <i class="fa-brands fa-whatsapp text-green-400 text-xl"></i>
+                </div>
+                <div>
+                  <div class="font-semibold text-white">WhatsApp</div>
+                  <div class="text-sm text-slate-400">Message our team</div>
+                </div>
+                <i class="fa-solid fa-arrow-right ml-auto text-slate-600 group-hover:text-green-400 group-hover:translate-x-1 transition-all"></i>
+              </a>
+
+              <a href="file:///C:/Users/azizo/Downloads/index%20(3).html#" class="flex items-center gap-4 rounded-2xl bg-slate-900/60 border border-slate-700/50 p-5 hover:border-pink-500/50 hover:bg-slate-800/60 transition-all duration-300 group">
+                <div class="w-12 h-12 rounded-xl bg-pink-600/20 border border-pink-500/30 flex items-center justify-center group-hover:scale-110 transition-transform">
+                  <i class="fa-brands fa-instagram text-pink-400 text-xl"></i>
+                </div>
+                <div>
+                  <div class="font-semibold text-white">Instagram</div>
+                  <div class="text-sm text-slate-400">See our stories</div>
+                </div>
+                <i class="fa-solid fa-arrow-right ml-auto text-slate-600 group-hover:text-pink-400 group-hover:translate-x-1 transition-all"></i>
+              </a>
+            </div>
+
+            <!-- QR Code -->
+            <div class="rounded-3xl bg-slate-900/60 border border-slate-700/50 p-8 text-center">
+              <h3 class="text-lg font-semibold text-white mb-2">Scan to Download App</h3>
+              <p class="text-slate-400 text-sm mb-8">Point your camera at the QR code to get started instantly.</p>
+              <div class="w-44 h-44 rounded-2xl bg-white p-3 mx-auto mb-6 shadow-lg shadow-cyan-500/10">
+                <img src="./Aqua_Quest _ Save Water Game_files/saved_resource(1)" alt="App QR Code" class="w-full h-full rounded-lg">
+              </div>
+              <div class="inline-flex items-center gap-2 text-xs text-slate-500 bg-slate-800/60 px-4 py-2 rounded-full">
+                <span class="w-1.5 h-1.5 bg-green-400 rounded-full"></span>
+                Version 1.0.0 · Available Now
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ── MOBILE BOTTOM NAV ── -->
+  <nav id="mobile-bottom-nav" class="md:hidden fixed bottom-0 left-0 right-0 z-50" style="background: rgba(7,22,48,0.85); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-top: 1px solid rgba(6,182,212,0.2);">
+    <div class="flex items-center justify-around px-2 py-2 pb-safe">
+
+      <button onclick="setActiveMobileTab(&#39;home&#39;); showPage(&#39;home&#39;)" id="mob-tab-home" class="mob-tab-btn flex flex-col items-center gap-1 px-4 py-2 rounded-2xl transition-all duration-300 group mob-active">
+        <div class="mob-icon-wrap w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-300 bg-cyan-500/20">
+          <i class="fa-solid fa-house text-base transition-all duration-300 text-cyan-400"></i>
+        </div>
+        <span class="text-xs transition-all duration-300 text-cyan-400 font-semibold">Home</span>
+      </button>
+
+      <button onclick="setActiveMobileTab(&#39;game&#39;); showPage(&#39;game&#39;)" id="mob-tab-game" class="mob-tab-btn flex flex-col items-center gap-1 px-4 py-2 rounded-2xl transition-all duration-300">
+        <div class="mob-icon-wrap w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-300 bg-transparent">
+          <i class="fa-solid fa-gamepad text-slate-500 text-base transition-all duration-300"></i>
+        </div>
+        <span class="text-slate-500 text-xs font-medium transition-all duration-300">Play</span>
+      </button>
+
+      <!-- Centre play button -->
+      <button onclick="setActiveMobileTab(&#39;game&#39;); showPage(&#39;game&#39;)" class="flex flex-col items-center -mt-6 transition-all duration-300 active:scale-95">
+        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center shadow-lg" style="box-shadow: 0 0 24px rgba(6,182,212,0.5);">
+          <i class="fa-solid fa-droplet text-white text-xl"></i>
+        </div>
+        <span class="text-cyan-300 text-xs font-bold mt-1">Quest</span>
+      </button>
+
+      <button onclick="setActiveMobileTab(&#39;about&#39;); showPage(&#39;about&#39;)" id="mob-tab-about" class="mob-tab-btn flex flex-col items-center gap-1 px-4 py-2 rounded-2xl transition-all duration-300">
+        <div class="mob-icon-wrap w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-300 bg-transparent">
+          <i class="fa-solid fa-trophy text-slate-500 text-base transition-all duration-300"></i>
+        </div>
+        <span class="text-slate-500 text-xs font-medium transition-all duration-300">About</span>
+      </button>
+
+      <button onclick="setActiveMobileTab(&#39;auth&#39;); showPage(&#39;auth&#39;)" id="mob-tab-auth" class="mob-tab-btn flex flex-col items-center gap-1 px-4 py-2 rounded-2xl transition-all duration-300">
+        <div class="mob-icon-wrap w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-300 bg-transparent">
+          <i class="fa-solid fa-user text-base transition-all duration-300 text-slate-500"></i>
+        </div>
+        <span class="text-xs transition-all duration-300 text-slate-500 font-medium">Join</span>
+      </button>
+
+    </div>
+  </nav>
+
+  <!-- ── FOOTER ── -->
+  <footer class="bg-slate-900 border-t border-slate-800 py-10 px-6 mb-20 md:mb-0">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-2">
+        <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center">
+          <i class="fa-solid fa-droplet text-white text-xs"></i>
+        </div>
+        <span class="font-bold bg-gradient-to-r from-cyan-300 to-blue-400 bg-clip-text text-transparent">Aqua_Quest</span>
+      </div>
+      <p class="text-slate-500 text-sm text-center">
+        © 2026 Aqua Quest · Made with 💧 in Tunisia 🇹🇳 by Infinite Loop · All Rights Reserved.
+      </p>
+      <div class="flex items-center gap-4 text-slate-600 text-sm">
+        <a href="file:///C:/Users/azizo/Downloads/index%20(3).html#" class="hover:text-slate-400 transition-colors">Privacy</a>
+        <a href="file:///C:/Users/azizo/Downloads/index%20(3).html#" class="hover:text-slate-400 transition-colors">Terms</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    /* ── THEME ── */
+    function toggleTheme() {
+      const isLight = document.body.classList.toggle('light-mode');
+      document.getElementById('theme-icon').textContent = isLight ? '☀️' : '🌙';
+      localStorage.setItem('aq-theme', isLight ? 'light' : 'dark');
+    }
+
+    /* ── MOB NAV ── */
+    const MOB_TAB_MAP = { home: 'mob-tab-home', game: 'mob-tab-game', about: 'mob-tab-about', auth: 'mob-tab-auth', contact: null };
+
+    function setActiveMobileTab(id) {
+      ['mob-tab-home','mob-tab-game','mob-tab-about','mob-tab-auth'].forEach(tid => {
+        const btn = document.getElementById(tid);
+        if (!btn) return;
+        const icon = btn.querySelector('i');
+        const label = btn.querySelector('span');
+        const wrap = btn.querySelector('.mob-icon-wrap');
+        btn.classList.remove('mob-active');
+        wrap.classList.remove('bg-cyan-500/20');
+        wrap.classList.add('bg-transparent');
+        icon.classList.remove('text-cyan-400');
+        icon.classList.add('text-slate-500');
+        label.classList.remove('text-cyan-400','font-semibold');
+        label.classList.add('text-slate-500','font-medium');
+      });
+      const activeId = MOB_TAB_MAP[id];
+      if (!activeId) return;
+      const activeBtn = document.getElementById(activeId);
+      if (!activeBtn) return;
+      const icon = activeBtn.querySelector('i');
+      const label = activeBtn.querySelector('span');
+      const wrap = activeBtn.querySelector('.mob-icon-wrap');
+      activeBtn.classList.add('mob-active');
+      wrap.classList.add('bg-cyan-500/20');
+      wrap.classList.remove('bg-transparent');
+      icon.classList.add('text-cyan-400');
+      icon.classList.remove('text-slate-500');
+      label.classList.add('text-cyan-400','font-semibold');
+      label.classList.remove('text-slate-500','font-medium');
+    }
+
+    function showPage(id) {
+      document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+      const el = document.getElementById(id);
+      if (el) { el.classList.add('active'); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+      setActiveMobileTab(id);
+    }
+
+    function switchAuth(tab) {
+      const lf = document.getElementById('login-form');
+      const sf = document.getElementById('signup-form');
+      const tl = document.getElementById('tab-login');
+      const ts = document.getElementById('tab-signup');
+      if (tab === 'login') {
+        lf.style.display = 'block'; sf.style.display = 'none';
+        tl.classList.add('tab-active'); tl.classList.remove('text-slate-400');
+        ts.classList.remove('tab-active'); ts.classList.add('text-slate-400');
+      } else {
+        lf.style.display = 'none'; sf.style.display = 'block';
+        ts.classList.add('tab-active'); ts.classList.remove('text-slate-400');
+        tl.classList.remove('tab-active'); tl.classList.add('text-slate-400');
+      }
+    }
+
+    function toggleMobileMenu() {
+      const m = document.getElementById('mobile-menu');
+      m.classList.toggle('hidden');
+    }
+
+    function startGame(name) {
+      alert('🎮 Starting: ' + name + '\n\nGame coming soon — stay tuned!');
+    }
+
+    /* ── INIT ON DOM READY ── */
+    document.addEventListener('DOMContentLoaded', function () {
+      const saved = localStorage.getItem('aq-theme');
+      if (saved === 'light') {
+        document.body.classList.add('light-mode');
+        document.getElementById('theme-icon').textContent = '☀️';
+      }
+    });
+  </script>
+
+
+
+</body>
+</html>

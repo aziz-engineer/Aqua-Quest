@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>AquaQuest — Ocean Rescue Puzzle</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Rajdhani:wght@300;400;600&display=swap');
+
+:root{
+  --ocean1:#0a1628;
+  --ocean2:#0d2a4a;
+  --ocean3:#1a5f8a;
+  --ocean4:#1a9ed4;
+  --surface:#7ecfff;
+  --green:#2ecc71;
+  --gold:#ffd700;
+  --red:#e74c3c;
+  --amber:#ff8c00;
+  --pipe-empty:#1e3a5c;
+  --pipe-full:#00cfff;
+  --pipe-border:#0a2a4a;
+  --cell-bg:rgba(10,40,80,0.75);
+  --cell-hover:rgba(20,80,140,0.85);
+  --cell-active:rgba(0,180,255,0.2);
+}
+
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{width:100%;height:100%;overflow:hidden;background:#000;}
+
+body{
+  font-family:'Rajdhani',sans-serif;
+  background:var(--ocean1);
+  display:flex;flex-direction:column;
+  overflow:hidden;
+}
+
+/* ── ANIMATED OCEAN BG ── */
+#bg{
+  position:fixed;inset:0;z-index:0;overflow:hidden;
+  background:linear-gradient(180deg,#020d1a 0%,#071e38 40%,#0d3a62 70%,#1a6e99 100%);
+}
+.bubble{
+  position:absolute;border-radius:50%;
+  border:1px solid rgba(126,207,255,0.3);
+  animation:bubbleRise linear infinite;
+}
+@keyframes bubbleRise{
+  0%{transform:translateY(100vh) scale(1);opacity:0.6;}
+  100%{transform:translateY(-60px) scale(1.3);opacity:0;}
+}
+.wave-strip{
+  position:absolute;bottom:0;left:-50%;width:200%;height:120px;
+  border-radius:50%;
+  background:rgba(26,158,212,0.08);
+  animation:waveDrift ease-in-out infinite alternate;
+}
+@keyframes waveDrift{
+  0%{transform:translateX(0) scaleY(1);}
+  100%{transform:translateX(60px) scaleY(1.15);}
+}
+.particle{
+  position:absolute;border-radius:50%;pointer-events:none;
+  animation:particleFly ease-out forwards;
+}
+@keyframes particleFly{
+  0%{transform:translate(0,0) scale(1);opacity:1;}
+  100%{transform:translate(var(--tx),var(--ty)) scale(0.2);opacity:0;}
+}
+
+/* ── LAYOUT ── */
+#app{
+  position:relative;z-index:1;
+  display:flex;flex-direction:column;
+  height:100vh;overflow:hidden;
+}
+
+/* ── HEADER ── */
+#header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 20px;
+  background:rgba(2,10,25,0.9);
+  border-bottom:1px solid rgba(0,180,255,0.18);
+  flex-shrink:0;
+}
+.logo{
+  font-family:'Orbitron',monospace;font-size:clamp(14px,2.5vw,22px);
+  color:var(--surface);letter-spacing:4px;
+}
+.logo span{color:var(--gold);}
+
+#hud{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+.hud-pill{
+  display:flex;flex-direction:column;align-items:center;
+  background:rgba(0,30,60,0.8);border:1px solid rgba(0,180,255,0.22);
+  border-radius:10px;padding:4px 14px;min-width:70px;
+}
+.hud-label{font-size:9px;letter-spacing:3px;color:rgba(126,207,255,0.6);text-transform:uppercase;}
+.hud-val{font-family:'Orbitron',monospace;font-size:clamp(14px,2vw,20px);color:var(--gold);}
+.hud-val.green{color:var(--green);}
+.hud-val.red{color:var(--red);}
+.hud-val.blue{color:var(--surface);}
+
+/* ── TOOLBAR ── */
+#toolbar{
+  display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;
+  padding:7px 16px;
+  background:rgba(2,10,25,0.85);
+  border-bottom:1px solid rgba(0,180,255,0.1);
+  flex-shrink:0;
+}
+.tbtn{
+  font-family:'Orbitron',monospace;font-size:9px;letter-spacing:2px;
+  background:rgba(0,30,60,0.8);border:1px solid rgba(0,180,255,0.25);
+  color:var(--surface);padding:6px 14px;border-radius:8px;cursor:pointer;
+  transition:all .15s;
+}
+.tbtn:hover{background:rgba(0,100,180,0.5);border-color:var(--surface);}
+.tbtn.warn{border-color:rgba(255,140,0,0.5);color:var(--amber);}
+.tbtn.warn:hover{background:rgba(255,140,0,0.15);}
+
+#levelBadge{
+  font-family:'Orbitron',monospace;font-size:10px;color:var(--gold);
+  background:rgba(255,215,0,0.1);border:1px solid rgba(255,215,0,0.3);
+  border-radius:999px;padding:5px 14px;letter-spacing:2px;
+}
+#msgBar{
+  font-size:11px;color:var(--surface);letter-spacing:2px;
+  background:rgba(0,60,120,0.4);border:1px solid rgba(0,180,255,0.15);
+  border-radius:8px;padding:5px 14px;min-width:180px;text-align:center;
+  transition:color .3s;
+}
+
+/* ── MAIN GAME AREA ── */
+#gameArea{
+  flex:1;display:flex;gap:0;overflow:hidden;min-height:0;
+}
+
+/* ── SIDE PANEL ── */
+#sidePanel{
+  width:180px;flex-shrink:0;
+  display:flex;flex-direction:column;gap:10px;
+  padding:14px 12px;
+  background:rgba(2,8,20,0.9);
+  border-right:1px solid rgba(0,180,255,0.1);
+  overflow-y:auto;
+}
+.panel-title{
+  font-family:'Orbitron',monospace;font-size:9px;letter-spacing:3px;
+  color:rgba(126,207,255,0.5);text-transform:uppercase;
+  border-bottom:1px solid rgba(0,180,255,0.1);padding-bottom:6px;
+}
+.legend-row{display:flex;align-items:center;gap:8px;font-size:11px;color:rgba(200,230,255,0.7);margin:3px 0;}
+.legend-box{width:22px;height:22px;border-radius:4px;flex-shrink:0;border:1px solid rgba(255,255,255,0.15);}
+
+.trash-queue{display:flex;flex-direction:column;gap:6px;}
+.tq-item{
+  display:flex;align-items:center;gap:8px;
+  background:rgba(0,30,60,0.6);border:1px solid rgba(0,180,255,0.15);
+  border-radius:8px;padding:6px 10px;font-size:11px;color:rgba(200,230,255,0.8);
+}
+.tq-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0;}
+
+#flowMeter{
+  background:rgba(0,20,40,0.8);border:1px solid rgba(0,180,255,0.2);
+  border-radius:10px;padding:10px;
+}
+.flow-bar-track{
+  height:8px;background:rgba(0,20,40,0.8);border-radius:999px;
+  border:1px solid rgba(0,180,255,0.2);overflow:hidden;margin-top:4px;
+}
+.flow-bar-fill{
+  height:100%;border-radius:999px;background:linear-gradient(90deg,#00cfff,#2ecc71);
+  transition:width .5s ease;box-shadow:0 0 6px #00cfff;
+}
+#ecoMeter{margin-top:4px;}
+
+/* ── GRID WRAPPER ── */
+#gridWrap{
+  flex:1;display:flex;align-items:center;justify-content:center;
+  padding:16px;overflow:hidden;position:relative;
+}
+
+/* ── PUZZLE GRID ── */
+#puzzleGrid{
+  display:grid;
+  gap:4px;
+  position:relative;
+}
+
+/* ── CELL ── */
+.cell{
+  position:relative;
+  background:var(--cell-bg);
+  border:1px solid rgba(0,180,255,0.18);
+  border-radius:8px;
+  cursor:pointer;
+  transition:transform .12s, box-shadow .15s, border-color .2s;
+  overflow:hidden;
+  aspect-ratio:1;
+}
+.cell::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,0.05) 0%,transparent 60%);
+  border-radius:8px;pointer-events:none;z-index:1;
+}
+.cell:hover{
+  background:var(--cell-hover);
+  border-color:rgba(0,200,255,0.5);
+  transform:scale(1.06);
+  z-index:10;
+  box-shadow:0 0 18px rgba(0,180,255,0.35);
+}
+.cell.has-water{
+  box-shadow:0 0 12px rgba(0,207,255,0.4);
+  border-color:rgba(0,207,255,0.55);
+}
+.cell.selected{
+  border-color:var(--gold);
+  box-shadow:0 0 20px rgba(255,215,0,0.5);
+}
+.cell.locked{
+  opacity:0.55;cursor:not-allowed;
+  background:rgba(5,15,30,0.8);
+}
+.cell.locked:hover{transform:none;box-shadow:none;}
+.cell-inner{
+  width:100%;height:100%;
+  display:flex;align-items:center;justify-content:center;
+  position:relative;z-index:2;
+}
+.cell-rotate-wrap{
+  width:100%;height:100%;
+  display:flex;align-items:center;justify-content:center;
+  transition:transform .25s cubic-bezier(.34,1.56,.64,1);
+}
+
+/* ── PIPE SVG INSIDE CELL ── */
+.pipe-svg{width:80%;height:80%;}
+
+/* ── WATER FLOW ANIMATION ── */
+.water-fill{
+  animation:waterPulse 1.5s ease-in-out infinite;
+}
+@keyframes waterPulse{
+  0%,100%{opacity:0.85;}
+  50%{opacity:1;}
+}
+
+/* ── TRASH OVERLAY ── */
+.trash-icon{
+  position:absolute;top:3px;right:3px;
+  font-size:13px;z-index:5;
+  animation:trashBob 2s ease-in-out infinite;
+  filter:drop-shadow(0 0 4px rgba(255,140,0,0.8));
+}
+@keyframes trashBob{
+  0%,100%{transform:translateY(0) rotate(-5deg);}
+  50%{transform:translateY(-3px) rotate(5deg);}
+}
+
+/* ── FISH OVERLAY ── */
+.fish-icon{
+  position:absolute;bottom:3px;left:3px;
+  font-size:11px;z-index:5;opacity:0.7;
+  animation:fishSwim 3s ease-in-out infinite;
+}
+@keyframes fishSwim{
+  0%,100%{transform:translateX(0);}
+  50%{transform:translateX(4px);}
+}
+
+/* ── SOURCE / SINK ── */
+.cell.source{border-color:rgba(46,204,113,0.6);box-shadow:0 0 14px rgba(46,204,113,0.35);}
+.cell.sink{border-color:rgba(255,215,0,0.6);box-shadow:0 0 14px rgba(255,215,0,0.35);}
+.src-label,.snk-label{
+  position:absolute;bottom:2px;width:100%;text-align:center;
+  font-family:'Orbitron',monospace;font-size:7px;letter-spacing:1px;z-index:5;
+}
+.src-label{color:var(--green);}
+.snk-label{color:var(--gold);}
+
+/* ── OVERLAYS ── */
+#overlay{
+  display:none;position:fixed;inset:0;z-index:100;
+  background:rgba(0,5,15,0.88);
+  align-items:center;justify-content:center;
+  backdrop-filter:blur(4px);
+}
+#overlay.show{display:flex;}
+.overlay-box{
+  background:rgba(5,20,45,0.97);
+  border:1px solid rgba(0,180,255,0.3);
+  border-radius:20px;padding:36px 42px;
+  text-align:center;max-width:360px;width:90%;
+}
+.overlay-title{
+  font-family:'Orbitron',monospace;font-size:clamp(20px,4vw,30px);
+  color:var(--gold);margin-bottom:10px;
+}
+.overlay-sub{font-size:14px;color:rgba(200,230,255,0.7);margin-bottom:20px;line-height:1.6;}
+.overlay-score{
+  font-family:'Orbitron',monospace;font-size:28px;color:var(--green);
+  margin:10px 0 20px;
+}
+.obtn{
+  font-family:'Orbitron',monospace;font-size:11px;letter-spacing:2px;
+  padding:12px 28px;border-radius:12px;border:none;cursor:pointer;
+  margin:5px;transition:all .15s;
+}
+.obtn-primary{background:var(--green);color:#fff;}
+.obtn-primary:hover{filter:brightness(1.15);transform:scale(1.05);}
+.obtn-secondary{background:rgba(0,30,60,0.8);color:var(--surface);border:1px solid rgba(0,180,255,0.3);}
+.obtn-secondary:hover{background:rgba(0,60,120,0.6);}
+
+/* ── SCORE POPUP ── */
+.score-pop{
+  position:fixed;font-family:'Orbitron',monospace;font-size:18px;font-weight:900;
+  pointer-events:none;z-index:200;
+  animation:scorePop .9s ease-out forwards;
+}
+@keyframes scorePop{
+  0%{transform:translateY(0) scale(1);opacity:1;}
+  100%{transform:translateY(-60px) scale(1.4);opacity:0;}
+}
+
+/* ── COMBO ── */
+#comboDisplay{
+  position:fixed;top:80px;right:20px;z-index:50;
+  font-family:'Orbitron',monospace;font-size:22px;color:var(--amber);
+  text-shadow:0 0 20px var(--amber);
+  opacity:0;transition:opacity .3s;pointer-events:none;
+}
+#comboDisplay.show{opacity:1;animation:comboPop .5s ease-out;}
+@keyframes comboPop{
+  0%{transform:scale(0.5);}50%{transform:scale(1.3);}100%{transform:scale(1);}
+}
+
+/* ── SCREEN FLASH ── */
+#flash{
+  position:fixed;inset:0;z-index:80;pointer-events:none;opacity:0;
+  transition:opacity .15s;
+}
+
+/* ── RESPONSIVE ── */
+@media(max-width:600px){
+  #sidePanel{display:none;}
+  #header{padding:8px 12px;}
+  .hud-pill{padding:3px 10px;min-width:55px;}
+}
+</style>
+</head>
+<body>
+
+<!-- BG -->
+<div id="bg">
+  <div class="wave-strip" style="bottom:0;animation-duration:4s;"></div>
+  <div class="wave-strip" style="bottom:20px;animation-duration:5.5s;opacity:0.5;"></div>
+</div>
+
+<!-- COMBO -->
+<div id="comboDisplay"></div>
+<!-- FLASH -->
+<div id="flash"></div>
+<!-- SCORE POPS container -->
+<div id="popsContainer"></div>
+
+<!-- OVERLAY -->
+<div id="overlay">
+  <div class="overlay-box">
+    <div class="overlay-title" id="oTitle">AquaQuest</div>
+    <div class="overlay-sub" id="oSub">Connect the pipes to guide clean water to the ocean!</div>
+    <div class="overlay-score" id="oScore" style="display:none"></div>
+    <div>
+      <button class="obtn obtn-primary" id="oBtnMain">START GAME</button>
+      <button class="obtn obtn-secondary" id="oBtnSub" style="display:none"></button>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <!-- HEADER -->
+  <div id="header">
+    <div class="logo">AQUA<span>QUEST</span></div>
+    <div id="hud">
+      <div class="hud-pill">
+        <span class="hud-label">Score</span>
+        <span class="hud-val" id="hScore">0</span>
+      </div>
+      <div class="hud-pill">
+        <span class="hud-label">Moves</span>
+        <span class="hud-val blue" id="hMoves">0</span>
+      </div>
+      <div class="hud-pill">
+        <span class="hud-label">Time</span>
+        <span class="hud-val" id="hTime">2:00</span>
+      </div>
+      <div class="hud-pill">
+        <span class="hud-label">Level</span>
+        <span class="hud-val green" id="hLevel">1</span>
+      </div>
+      <div class="hud-pill">
+        <span class="hud-label">Combo</span>
+        <span class="hud-val red" id="hCombo">x1</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOOLBAR -->
+  <div id="toolbar">
+    <span id="levelBadge">LEVEL 1 — CALM WATERS</span>
+    <div id="msgBar">Connect pipes to flow water!</div>
+    <button class="tbtn" id="btnHint">HINT</button>
+    <button class="tbtn warn" id="btnReset">RESET</button>
+    <button class="tbtn" id="btnNext" style="display:none">NEXT LVL</button>
+  </div>
+
+  <!-- GAME AREA -->
+  <div id="gameArea">
+    <!-- SIDE PANEL -->
+    <div id="sidePanel">
+      <div class="panel-title">Legend</div>
+      <div class="legend-row"><div class="legend-box" style="background:#0d3a60;"></div>Empty pipe</div>
+      <div class="legend-row"><div class="legend-box" style="background:#00cfff;"></div>Water flowing</div>
+      <div class="legend-row"><div class="legend-box" style="background:#2ecc71;border-color:#2ecc71;"></div>Source</div>
+      <div class="legend-row"><div class="legend-box" style="background:#ffd700;border-color:#ffd700;"></div>Sink (goal)</div>
+      <div class="legend-row"><div class="legend-box" style="background:#333;"></div>Wall block</div>
+
+      <div class="panel-title" style="margin-top:8px;">Trash Queue</div>
+      <div class="trash-queue" id="trashQueue"></div>
+
+      <div id="flowMeter">
+        <div class="panel-title" style="border:none;padding:0;margin-bottom:6px;">Flow Power</div>
+        <div class="flow-bar-track"><div class="flow-bar-fill" id="flowBar" style="width:0%"></div></div>
+        <div id="ecoMeter" style="margin-top:8px;">
+          <div class="panel-title" style="border:none;padding:0;margin-bottom:4px;">Eco Score</div>
+          <div class="flow-bar-track"><div class="flow-bar-fill" id="ecoBar" style="width:30%;background:linear-gradient(90deg,#2ecc71,#ffd700);box-shadow:0 0 6px #2ecc71;"></div></div>
+        </div>
+      </div>
+
+      <div style="margin-top:auto;padding-top:8px;">
+        <div class="panel-title">How to Play</div>
+        <div style="font-size:10px;color:rgba(150,200,230,0.6);line-height:1.7;">
+          • Click/tap to rotate pipes<br>
+          • Connect SOURCE to SINK<br>
+          • Avoid trash tiles<br>
+          • Chain combos for bonus<br>
+          • Clear all trash to win!
+        </div>
+      </div>
+    </div>
+
+    <!-- GRID -->
+    <div id="gridWrap">
+      <div id="puzzleGrid"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+//  AQUAQUEST ENGINE
+// ══════════════════════════════════════════
+
+// Pipe types: encoded as booleans [top,right,bottom,left]
+const PIPE_TYPES = {
+  straight: { name:'Straight', rotations:[
+    [true,false,true,false],
+    [false,true,false,true],
+  ]},
+  elbow: { name:'Elbow', rotations:[
+    [false,true,true,false],
+    [false,false,true,true],
+    [true,false,false,true],
+    [true,true,false,false],
+  ]},
+  tee: { name:'T-joint', rotations:[
+    [true,true,false,true],
+    [true,true,true,false],
+    [false,true,true,true],
+    [true,false,true,true],
+  ]},
+  cross: { name:'Cross', rotations:[
+    [true,true,true,true],
+  ]},
+  end: { name:'End cap', rotations:[
+    [true,false,false,false],
+    [false,true,false,false],
+    [false,false,true,false],
+    [false,false,false,true],
+  ]},
+};
+
+const LEVELS = [
+  { name:'Calm Waters',   size:5, timeLimit:120, pipes:['straight','elbow','elbow','tee'],         trashCount:3, wallCount:2  },
+  { name:'Tidal Zone',    size:6, timeLimit:150, pipes:['straight','elbow','elbow','tee','cross'],  trashCount:5, wallCount:3  },
+  { name:'Deep Current',  size:7, timeLimit:180, pipes:['straight','elbow','tee','tee','cross'],    trashCount:7, wallCount:4  },
+  { name:'Storm Surge',   size:8, timeLimit:200, pipes:['straight','elbow','tee','cross','cross'],  trashCount:9, wallCount:5  },
+  { name:'Abyss',         size:9, timeLimit:240, pipes:['straight','elbow','tee','cross','tee'],    trashCount:12,wallCount:6  },
+];
+
+const TRASH = [
+  {emoji:'🍶', label:'Bottle',  color:'#88ccee', pts:50},
+  {emoji:'🥫', label:'Can',     color:'#cc3333', pts:60},
+  {emoji:'🛞', label:'Tire',    color:'#555',    pts:80},
+  {emoji:'🛍️', label:'Bag',     color:'#ddc',    pts:40},
+  {emoji:'🧴', label:'Foam',    color:'#eed',    pts:40},
+];
+
+const FISH = ['🐠','🐟','🐡','🦈','🐙','🦑'];
+
+// ── STATE ──
+let G = {
+  level: 0,
+  grid: [],
+  size: 5,
+  score: 0,
+  moves: 0,
+  combo: 1,
+  comboTimer: null,
+  timeLeft: 120,
+  timer: null,
+  phase: 'menu',   // menu | play | win | lose
+  sourceCell: null,
+  sinkCell: null,
+  waterCells: new Set(),
+  flowPct: 0,
+  ecoPct: 30,
+  trashRemaining: [],
+  hintUsed: false,
+};
+
+// ── HELPERS ──
+const rand = (a,b) => Math.floor(Math.random()*(b-a+1))+a;
+const pick = arr => arr[rand(0,arr.length-1)];
+const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
+const el = id => document.getElementById(id);
+const dirs = [{r:-1,c:0,from:2},{r:0,c:1,from:3},{r:1,c:0,from:0},{r:0,c:-1,from:1}]; // top right bottom left
+
+function cellKey(r,c){ return r+'_'+c; }
+
+// ── PIPE DATA ──
+function makePipe(typeKey){
+  const type = PIPE_TYPES[typeKey];
+  const rotIdx = rand(0, type.rotations.length-1);
+  return { typeKey, rotIdx, connections: type.rotations[rotIdx] };
+}
+function rotatePipe(cell){
+  const type = PIPE_TYPES[cell.typeKey];
+  cell.rotIdx = (cell.rotIdx + 1) % type.rotations.length;
+  cell.connections = type.rotations[cell.rotIdx];
+}
+
+// ── GRID GENERATION ──
+function generateGrid(lvl){
+  const cfg = LEVELS[lvl];
+  const N = cfg.size;
+  const grid = [];
+  for(let r=0;r<N;r++){
+    grid[r]=[];
+    for(let c=0;c<N;c++){
+      const typeKey = pick(cfg.pipes);
+      grid[r][c] = {
+        r,c,
+        kind:'pipe',          // pipe | wall | source | sink
+        typeKey,
+        rotIdx:0,
+        connections:[false,false,false,false],
+        hasTrash:null,
+        hasFish: Math.random()<0.08 ? pick(FISH) : null,
+        locked:false,
+        hasWater:false,
+        selected:false,
+      };
+      const type = PIPE_TYPES[typeKey];
+      const ri = rand(0, type.rotations.length-1);
+      grid[r][c].rotIdx = ri;
+      grid[r][c].connections = type.rotations[ri];
+    }
+  }
+  // Place source & sink on edges
+  const edges = [];
+  for(let i=0;i<N;i++){
+    edges.push({r:0,c:i},{r:N-1,c:i},{r:i,c:0},{r:i,c:N-1});
+  }
+  const srcPos = pick(edges);
+  let snkPos;
+  do { snkPos = pick(edges); }
+  while(Math.abs(snkPos.r-srcPos.r)+Math.abs(snkPos.c-srcPos.c)<N);
+
+  [srcPos, snkPos].forEach((pos,idx) => {
+    const cell = grid[pos.r][pos.c];
+    cell.kind = idx===0?'source':'sink';
+    cell.typeKey = 'end';
+    const type = PIPE_TYPES['end'];
+    // orient toward interior
+    let ri = 0;
+    if(pos.r===0) ri=2; else if(pos.r===N-1) ri=0;
+    else if(pos.c===0) ri=1; else ri=3;
+    cell.rotIdx = ri;
+    cell.connections = type.rotations[ri];
+    cell.locked = true;
+  });
+  G.sourceCell = srcPos;
+  G.sinkCell = snkPos;
+
+  // Walls
+  let wc = 0;
+  while(wc < cfg.wallCount){
+    const wr = rand(0,N-1), wcc = rand(0,N-1);
+    const cell = grid[wr][wcc];
+    if(cell.kind==='pipe' && !cell.locked){
+      cell.kind='wall'; cell.locked=true; wc++;
+    }
+  }
+
+  // Trash
+  G.trashRemaining = [];
+  let tc = 0;
+  while(tc < cfg.trashCount){
+    const tr = rand(0,N-1), tcc = rand(0,N-1);
+    const cell = grid[tr][tcc];
+    if(cell.kind==='pipe' && !cell.hasTrash && !cell.locked){
+      const trash = TRASH[rand(0,TRASH.length-1)];
+      cell.hasTrash = trash;
+      G.trashRemaining.push(trash);
+      tc++;
+    }
+  }
+
+  return grid;
+}
+
+// ── BFS WATER FLOW ──
+function computeWater(){
+  const N = G.size;
+  const visited = new Set();
+  const queue = [G.sourceCell];
+  visited.add(cellKey(G.sourceCell.r, G.sourceCell.c));
+  let reachedSink = false;
+  let trashHit = [];
+
+  while(queue.length){
+    const {r,c} = queue.shift();
+    const cell = G.grid[r][c];
+    if(cell.hasTrash) trashHit.push({r,c});
+    dirs.forEach((d,i)=>{
+      if(!cell.connections[i]) return;
+      const nr=r+d.r, nc=c+d.c;
+      if(nr<0||nr>=N||nc<0||nc>=N) return;
+      const nbr = G.grid[nr][nc];
+      if(nbr.kind==='wall') return;
+      if(!nbr.connections[d.from]) return;
+      const k = cellKey(nr,nc);
+      if(visited.has(k)) return;
+      visited.add(k);
+      queue.push({r:nr,c:nc});
+      if(nbr.kind==='sink') reachedSink=true;
+    });
+  }
+
+  // Update hasWater
+  for(let r=0;r<N;r++) for(let c=0;c<N;c++) G.grid[r][c].hasWater=false;
+  visited.forEach(k=>{
+    const [r,c]=k.split('_').map(Number);
+    G.grid[r][c].hasWater=true;
+  });
+
+  // Flow percentage
+  G.flowPct = Math.round((visited.size / (N*N))*100);
+  G.waterCells = visited;
+
+  return {reachedSink, trashHit};
+}
+
+// ── RENDER GRID ──
+function buildPipeSVG(connections, hasWater, kind){
+  const [t,r,b,l] = connections;
+  const cx=50,cy=50,r1=10,r2=28;
+  const wc = hasWater ? '#00cfff' : '#1e4a7a';
+  const wc2 = hasWater ? '#0090bb' : '#102a44';
+  const glow = hasWater ? `filter:drop-shadow(0 0 4px #00cfff)` : '';
+
+  let lines='';
+  // Center circle
+  lines += `<circle cx="50" cy="50" r="${r1}" fill="${wc}" opacity="0.9"/>`;
+
+  if(kind==='source'){
+    lines += `<circle cx="50" cy="50" r="16" fill="${hasWater?'#2ecc71':'#1a5a30'}" opacity="0.9"/>`;
+    lines += `<circle cx="50" cy="50" r="8" fill="rgba(255,255,255,0.3)"/>`;
+  } else if(kind==='sink'){
+    lines += `<circle cx="50" cy="50" r="16" fill="${hasWater?'#ffd700':'#5a4a00'}" opacity="0.9"/>`;
+    lines += `<polygon points="50,36 60,58 40,58" fill="rgba(255,255,255,0.3)"/>`;
+  }
+
+  const ends = [{cx:50,cy:r2,axis:'v'},{cx:100-r2,cy:50,axis:'h'},{cx:50,cy:100-r2,axis:'v'},{cx:r2,cy:50,axis:'h'}];
+  [t,r,b,l].forEach((on,i)=>{
+    if(!on) return;
+    const e=ends[i];
+    const x1=(i===1||i===3)?Math.min(e.cx,50):50;
+    const y1=(i===0||i===2)?Math.min(e.cy,50):50;
+    const x2=(i===1||i===3)?Math.max(e.cx,50):50;
+    const y2=(i===0||i===2)?Math.max(e.cy,50):50;
+    // Pipe tube
+    lines += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${wc2}" stroke-width="20" stroke-linecap="round"/>`;
+    lines += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${wc}" stroke-width="14" stroke-linecap="round" class="${hasWater?'water-fill':''}"/>`;
+    // End cap
+    lines += `<circle cx="${e.cx}" cy="${e.cy}" r="8" fill="${wc}"/>`;
+  });
+
+  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" style="${glow}">${lines}</svg>`;
+}
+
+function buildWallSVG(){
+  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <rect x="10" y="10" width="80" height="80" rx="8" fill="#1a1a2e"/>
+    <line x1="10" y1="10" x2="90" y2="90" stroke="#2a2a4e" stroke-width="3"/>
+    <line x1="90" y1="10" x2="10" y2="90" stroke="#2a2a4e" stroke-width="3"/>
+    <rect x="10" y="10" width="80" height="80" rx="8" fill="none" stroke="#2a2a4e" stroke-width="2"/>
+  </svg>`;
+}
+
+function renderGrid(){
+  const N = G.size;
+  const pgEl = el('puzzleGrid');
+  pgEl.style.gridTemplateColumns = `repeat(${N},1fr)`;
+
+  const avail = Math.min(
+    el('gridWrap').clientWidth - 32,
+    el('gridWrap').clientHeight - 32
+  );
+  const cellSize = Math.floor(clamp(avail/N, 44, 90));
+  pgEl.style.width = (cellSize*N + (N-1)*4)+'px';
+
+  pgEl.innerHTML='';
+
+  for(let r=0;r<N;r++){
+    for(let c=0;c<N;c++){
+      const cell = G.grid[r][c];
+      const div = document.createElement('div');
+      div.className = 'cell' +
+        (cell.hasWater?' has-water':'') +
+        (cell.selected?' selected':'') +
+        (cell.locked?' locked':'') +
+        (cell.kind==='source'?' source':'') +
+        (cell.kind==='sink'?' sink':'');
+      div.style.width = div.style.height = cellSize+'px';
+      div.dataset.r=r; div.dataset.c=c;
+
+      // Inner rotate wrapper
+      const wrap = document.createElement('div');
+      wrap.className='cell-rotate-wrap';
+
+      if(cell.kind==='wall'){
+        wrap.innerHTML=buildWallSVG();
+      } else {
+        wrap.innerHTML=buildPipeSVG(cell.connections, cell.hasWater, cell.kind);
+      }
+
+      div.appendChild(wrap);
+
+      if(cell.hasTrash){
+        const t=document.createElement('div');
+        t.className='trash-icon'; t.textContent=cell.hasTrash.emoji;
+        div.appendChild(t);
+      }
+      if(cell.hasFish && !cell.hasWater){
+        const f=document.createElement('div');
+        f.className='fish-icon'; f.textContent=cell.hasFish;
+        div.appendChild(f);
+      }
+      if(cell.kind==='source'){
+        const s=document.createElement('div');
+        s.className='src-label'; s.textContent='SRC';
+        div.appendChild(s);
+      }
+      if(cell.kind==='sink'){
+        const s=document.createElement('div');
+        s.className='snk-label'; s.textContent='GOAL';
+        div.appendChild(s);
+      }
+
+      div.addEventListener('click', ()=>onCellClick(r,c));
+      pgEl.appendChild(div);
+    }
+  }
+}
+
+function updateHUD(){
+  el('hScore').textContent = G.score.toLocaleString();
+  el('hMoves').textContent = G.moves;
+  el('hLevel').textContent = G.level+1;
+  el('hCombo').textContent = 'x'+G.combo;
+  el('hCombo').className = 'hud-val' + (G.combo>2?' red':G.combo>1?' hud-val':' hud-val');
+  el('flowBar').style.width = G.flowPct+'%';
+  el('ecoBar').style.width = G.ecoPct+'%';
+  el('levelBadge').textContent = `LEVEL ${G.level+1} — ${LEVELS[G.level].name.toUpperCase()}`;
+}
+
+function updateTrashQueue(){
+  const q = el('trashQueue');
+  q.innerHTML = '';
+  G.trashRemaining.forEach(t=>{
+    const d=document.createElement('div');
+    d.className='tq-item';
+    d.innerHTML=`<div class="tq-dot" style="background:${t.color}"></div><span>${t.emoji} ${t.label} (+${t.pts})</span>`;
+    q.appendChild(d);
+  });
+  if(!G.trashRemaining.length){
+    q.innerHTML='<div style="font-size:11px;color:#2ecc71;letter-spacing:1px;">✓ Ocean clean!</div>';
+  }
+}
+
+// ── TIMER ──
+function startTimer(){
+  clearInterval(G.timer);
+  G.timeLeft = LEVELS[G.level].timeLimit;
+  G.timer = setInterval(()=>{
+    if(G.phase!=='play') return;
+    G.timeLeft--;
+    const m=Math.floor(G.timeLeft/60), s=G.timeLeft%60;
+    el('hTime').textContent=`${m}:${s.toString().padStart(2,'0')}`;
+    el('hTime').className = G.timeLeft<20 ? 'hud-val red' : 'hud-val';
+    if(G.timeLeft<=0) triggerLose();
+  },1000);
+}
+
+// ── CELL CLICK ──
+function onCellClick(r,c){
+  if(G.phase!=='play') return;
+  const cell = G.grid[r][c];
+  if(cell.kind==='wall'||cell.locked) return;
+
+  // Animate rotation
+  const cellEls = el('puzzleGrid').querySelectorAll('.cell');
+  const idx = r*G.size+c;
+  const wrap = cellEls[idx]?.querySelector('.cell-rotate-wrap');
+  if(wrap){
+    wrap.style.transform=`rotate(${(cell.rotIdx+1)*90}deg)`;
+    setTimeout(()=>{ wrap.style.transform='rotate(0deg)'; wrap.style.transition='none'; setTimeout(()=>wrap.style.transition='',50); },260);
+  }
+
+  rotatePipe(cell);
+  G.moves++;
+
+  const {reachedSink, trashHit} = computeWater();
+
+  // Remove trash if water reached it
+  trashHit.forEach(({r,c})=>{
+    const tc = G.grid[r][c];
+    if(tc.hasTrash){
+      const pts = tc.hasTrash.pts * G.combo;
+      G.score += pts;
+      G.ecoPct = clamp(G.ecoPct+5,0,100);
+      G.trashRemaining = G.trashRemaining.filter(t=>t!==tc.hasTrash);
+      tc.hasTrash=null;
+      spawnScorePop(pts, '#ff8c00', r, c);
+      flashScreen('rgba(255,140,0,0.18)');
+      setMsg(`Trash caught! +${pts} pts`);
+    }
+  });
+
+  // Combo logic
+  if(reachedSink||trashHit.length){
+    G.combo = Math.min(G.combo+1, 8);
+    showCombo();
+  } else {
+    resetCombo();
+  }
+
+  // Flow score
+  if(reachedSink){
+    const bonus = 10 * G.combo;
+    G.score += bonus;
+    G.flowPct = 100;
+    flashScreen('rgba(0,207,255,0.15)');
+  }
+
+  updateHUD();
+  updateTrashQueue();
+  renderGrid();
+
+  if(reachedSink && G.trashRemaining.length===0){
+    setTimeout(triggerWin, 500);
+  } else if(reachedSink){
+    setMsg(`Water flowing! Clean ${G.trashRemaining.length} more trash!`);
+  }
+}
+
+// ── WIN / LOSE ──
+function triggerWin(){
+  G.phase='win';
+  clearInterval(G.timer);
+  const bonus = G.timeLeft * 5;
+  G.score += bonus;
+  flashScreen('rgba(46,204,113,0.3)');
+
+  el('oTitle').textContent = '🌊 OCEAN SAVED!';
+  el('oSub').textContent = `Level ${G.level+1} complete!\nTime bonus: +${bonus} pts`;
+  el('oScore').textContent = G.score.toLocaleString()+' pts';
+  el('oScore').style.display='block';
+  el('oBtnMain').textContent = G.level<LEVELS.length-1 ? 'NEXT LEVEL' : 'PLAY AGAIN';
+  el('oBtnMain').onclick = G.level<LEVELS.length-1 ? nextLevel : ()=>startGame(0);
+  el('oBtnSub').textContent='REPLAY';
+  el('oBtnSub').style.display='inline-block';
+  el('oBtnSub').onclick = ()=>startGame(G.level);
+  el('overlay').classList.add('show');
+}
+
+function triggerLose(){
+  G.phase='lose';
+  clearInterval(G.timer);
+  flashScreen('rgba(231,76,60,0.3)');
+  el('oTitle').textContent = '💀 TIME OUT!';
+  el('oSub').textContent = `The ocean is still polluted...\nYou scored ${G.score.toLocaleString()} pts`;
+  el('oScore').style.display='none';
+  el('oBtnMain').textContent='TRY AGAIN';
+  el('oBtnMain').onclick=()=>startGame(G.level);
+  el('oBtnSub').textContent='MAIN MENU';
+  el('oBtnSub').style.display='inline-block';
+  el('oBtnSub').onclick=showMenu;
+  el('overlay').classList.add('show');
+}
+
+function nextLevel(){
+  el('overlay').classList.remove('show');
+  startGame(G.level+1);
+}
+
+// ── START GAME ──
+function startGame(lvlIdx){
+  el('overlay').classList.remove('show');
+  G.level = Math.min(lvlIdx, LEVELS.length-1);
+  G.size = LEVELS[G.level].size;
+  G.score = lvlIdx===0&&G.level===0 ? 0 : G.score;
+  G.moves = 0;
+  G.combo = 1;
+  G.flowPct = 0;
+  G.ecoPct = 30;
+  G.phase = 'play';
+  G.hintUsed = false;
+  G.waterCells = new Set();
+  G.grid = generateGrid(G.level);
+  computeWater();
+  renderGrid();
+  updateHUD();
+  updateTrashQueue();
+  startTimer();
+  setMsg('Rotate pipes to guide water!');
+  el('btnNext').style.display='none';
+}
+
+// ── MENU ──
+function showMenu(){
+  el('overlay').classList.remove('show');
+  G.phase='menu';
+  el('oTitle').textContent='AQUAQUEST';
+  el('oSub').textContent='Connect the pipes · Catch the trash\nSave the ocean ecosystem!';
+  el('oScore').style.display='none';
+  el('oBtnMain').textContent='START GAME';
+  el('oBtnMain').onclick=()=>startGame(0);
+  el('oBtnSub').style.display='none';
+  el('overlay').classList.add('show');
+}
+
+// ── HINTS ──
+el('btnHint').addEventListener('click',()=>{
+  if(G.phase!=='play') return;
+  // Find a cell that if rotated would increase water flow
+  let best=null, bestFlow=G.flowPct;
+  for(let r=0;r<G.size;r++) for(let c=0;c<G.size;c++){
+    const cell=G.grid[r][c];
+    if(cell.locked||cell.kind==='wall') continue;
+    const orig=cell.rotIdx;
+    const type=PIPE_TYPES[cell.typeKey];
+    for(let ri=0;ri<type.rotations.length;ri++){
+      cell.rotIdx=ri; cell.connections=type.rotations[ri];
+      const {reachedSink}=computeWater();
+      if(G.flowPct>bestFlow||(reachedSink&&!best)){
+        bestFlow=G.flowPct; best={r,c};
+      }
+    }
+    cell.rotIdx=orig; cell.connections=type.rotations[orig];
+  }
+  computeWater();
+  if(best){
+    const cellEls=el('puzzleGrid').querySelectorAll('.cell');
+    const idx=best.r*G.size+best.c;
+    cellEls[idx]?.classList.add('selected');
+    setTimeout(()=>cellEls[idx]?.classList.remove('selected'),1500);
+    G.score=Math.max(0,G.score-50);
+    setMsg('Hint used! (-50 pts) — highlighted cell!');
+    updateHUD();
+  } else {
+    setMsg('No better move found — keep trying!');
+  }
+  G.hintUsed=true;
+});
+
+el('btnReset').addEventListener('click',()=>{ if(G.phase==='play') startGame(G.level); });
+
+// ── UTILITIES ──
+function setMsg(txt){ el('msgBar').textContent=txt; }
+
+function flashScreen(color){
+  const f=el('flash');
+  f.style.background=color;
+  f.style.opacity='1';
+  setTimeout(()=>f.style.opacity='0',200);
+}
+
+function showCombo(){
+  const cd=el('comboDisplay');
+  cd.textContent=`COMBO x${G.combo}!`;
+  cd.classList.add('show');
+  clearTimeout(G.comboTimer);
+  G.comboTimer=setTimeout(()=>cd.classList.remove('show'),1200);
+}
+function resetCombo(){ G.combo=1; }
+
+function spawnScorePop(pts, color, r, c){
+  const gw=el('gridWrap').getBoundingClientRect();
+  const N=G.size;
+  const cellSize=Math.floor(clamp((Math.min(gw.width,gw.height)-32)/N,44,90));
+  const gridW=cellSize*N+(N-1)*4;
+  const gridLeft=gw.left+(gw.width-gridW)/2;
+  const gridTop=gw.top+(gw.height-gridW)/2;
+  const x=gridLeft+c*(cellSize+4)+cellSize/2;
+  const y=gridTop+r*(cellSize+4)+cellSize/2;
+
+  const d=document.createElement('div');
+  d.className='score-pop';
+  d.style.cssText=`left:${x}px;top:${y}px;color:${color};transform:translateX(-50%);`;
+  d.textContent=`+${pts}`;
+  document.body.appendChild(d);
+  setTimeout(()=>d.remove(),950);
+}
+
+// ── BUBBLES ──
+function spawnBubble(){
+  const b=document.createElement('div');
+  b.className='bubble';
+  const sz=rand(6,20);
+  b.style.cssText=`
+    width:${sz}px;height:${sz}px;
+    left:${rand(0,100)}%;
+    bottom:-${sz}px;
+    animation-duration:${rand(4,10)}s;
+    animation-delay:${Math.random()*3}s;
+  `;
+  el('bg').appendChild(b);
+  setTimeout(()=>b.remove(),(rand(4,10)+3)*1000);
+}
+setInterval(spawnBubble, 800);
+
+// ── INIT ──
+window.addEventListener('resize', ()=>{
+  if(G.phase==='play'||G.phase==='win') renderGrid();
+});
+
+showMenu();
+</script>
+</body>
+</html>

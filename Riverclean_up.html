@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>River Cleanup</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gradient-to-b from-blue-900 to-cyan-700 text-white overflow-hidden">
+
+<!-- Top UI -->
+<div class="flex justify-between p-4 bg-black/30">
+  <div>⏱️ <span id="time">15</span>s</div>
+  <div>Score: <span id="score">0</span></div>
+  <div>💰 <span id="coins">0</span></div>
+</div>
+
+<!-- Game Area -->
+<div id="game" class="relative w-full h-[80vh] overflow-hidden">
+</div>
+
+<!-- End Popup -->
+<div id="end"
+class="hidden fixed inset-0 flex items-center justify-center bg-black/60">
+
+  <div class="bg-white/10 backdrop-blur-lg p-6 rounded-xl text-center">
+    <h2 class="text-2xl mb-2">River Cleaned 🎉</h2>
+    <p id="finalScore"></p>
+
+    <button onclick="restart()"
+      class="mt-4 bg-cyan-500 px-5 py-2 rounded-xl">
+      Play Again
+    </button>
+  </div>
+
+</div>
+
+<script>
+let score = 0;
+let coins = 0;
+let time = 15;
+let gameInterval;
+let spawnInterval;
+
+function start() {
+  gameInterval = setInterval(() => {
+    time--;
+    document.getElementById("time").innerText = time;
+
+    if (time <= 0) endGame();
+  }, 1000);
+
+  spawnInterval = setInterval(spawnTrash, 700);
+}
+
+function spawnTrash() {
+  const trash = document.createElement("div");
+
+  trash.innerText = "🗑️";
+  trash.className = "absolute text-3xl cursor-pointer animate-bounce";
+
+  const x = Math.random() * window.innerWidth;
+  const y = Math.random() * 400;
+
+  trash.style.left = x + "px";
+  trash.style.top = y + "px";
+
+  trash.onclick = () => {
+    score += 10;
+    coins += 2;
+
+    createEffect(x, y);
+
+    trash.remove();
+    updateUI();
+  };
+
+  document.getElementById("game").appendChild(trash);
+
+  setTimeout(() => trash.remove(), 3000);
+}
+
+function updateUI() {
+  document.getElementById("score").innerText = score;
+  document.getElementById("coins").innerText = coins;
+}
+
+function createEffect(x, y) {
+  const effect = document.createElement("div");
+  effect.innerText = "+💰";
+  effect.className = "absolute text-yellow-300";
+
+  effect.style.left = x + "px";
+  effect.style.top = y + "px";
+
+  document.body.appendChild(effect);
+
+  setTimeout(() => effect.remove(), 800);
+}
+
+function endGame() {
+  clearInterval(gameInterval);
+  clearInterval(spawnInterval);
+
+  document.getElementById("finalScore").innerText =
+    "Score: " + score + " | Coins: " + coins;
+
+  document.getElementById("end").classList.remove("hidden");
+}
+
+function restart() {
+  location.reload();
+}
+
+start();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AquaQuest UI Kit</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gradient-to-br from-[#001219] to-[#003049] text-white p-6">
+
+<!-- 🔝 Navbar -->
+<div class="flex justify-between items-center mb-8">
+  <h1 class="text-2xl font-bold">🌊 AquaQuest</h1>
+  <div class="flex gap-4 items-center">
+    <div class="px-4 py-2 bg-white/10 rounded-xl">💰 <span id="coins">120</span></div>
+    <div class="w-10 h-10 bg-cyan-400 rounded-full"></div>
+  </div>
+</div>
+
+<!-- 🧩 COMPONENTS SHOWCASE -->
+
+<!-- 🔘 Button -->
+<div class="mb-6 space-x-3">
+  <button class="btn-primary">Primary</button>
+  <button class="btn-glass">Glass</button>
+  <button class="btn-danger">Danger</button>
+</div>
+
+<!-- 🧊 Card -->
+<div class="card mb-6">
+  <h2 class="text-xl font-semibold mb-2">🌊 Ocean Status</h2>
+  <p>Pollution Level</p>
+
+  <!-- 📊 Progress -->
+  <div class="w-full h-3 bg-gray-700 rounded-full mt-2 overflow-hidden">
+    <div class="h-full bg-green-400 w-[60%] transition-all"></div>
+  </div>
+</div>
+
+<!-- 🎮 HUD -->
+<div class="flex justify-around bg-white/5 p-4 rounded-xl mb-6">
+  <div>⏱️ 10s</div>
+  <div>⭐ 250</div>
+  <div>💰 120</div>
+</div>
+
+<!-- 🎯 Game Objects -->
+<div class="flex gap-6 mb-6">
+  <div class="game-object trash">🗑️</div>
+  <div class="game-object fish">🐟</div>
+</div>
+
+<!-- 🎉 Modal -->
+<div id="modal" class="modal hidden">
+  <div class="modal-content">
+    <h2 class="text-2xl mb-2">Mission Completed 🎉</h2>
+    <p>+100 Coins 💰</p>
+    <button onclick="toggleModal()" class="btn-primary mt-4">Continue</button>
+  </div>
+</div>
+
+<button onclick="toggleModal()" class="btn-primary">Open Modal</button>
+
+<!-- 🔔 Toast -->
+<div id="toast" class="toast hidden">+50 Coins 💰</div>
+
+<button onclick="showToast()" class="btn-glass mt-4">Show Toast</button>
+
+<!-- 🎨 STYLES -->
+<style>
+/* Buttons */
+.btn-primary {
+  background: #00B4D8;
+  padding: 10px 20px;
+  border-radius: 12px;
+  transition: 0.3s;
+}
+.btn-primary:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 20px #00B4D8;
+}
+
+.btn-glass {
+  background: rgba(255,255,255,0.08);
+  padding: 10px 20px;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.15);
+}
+
+.btn-danger {
+  background: #EF476F;
+  padding: 10px 20px;
+  border-radius: 12px;
+}
+
+/* Card */
+.card {
+  background: rgba(255,255,255,0.08);
+  padding: 20px;
+  border-radius: 20px;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+}
+
+/* Game Objects */
+.game-object {
+  width: 70px;
+  height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+  border-radius: 12px;
+  cursor: pointer;
+  animation: float 1.5s infinite ease-in-out;
+}
+
+.trash {
+  background: #90E0EF;
+}
+
+.fish {
+  background: #06D6A0;
+}
+
+@keyframes float {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+/* Modal */
+.modal {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: rgba(0,0,0,0.6);
+}
+
+.modal-content {
+  background: rgba(255,255,255,0.1);
+  padding: 30px;
+  border-radius: 20px;
+  text-align: center;
+  backdrop-filter: blur(10px);
+  animation: scaleIn 0.3s;
+}
+
+@keyframes scaleIn {
+  from { transform: scale(0); }
+  to { transform: scale(1); }
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  background: #00B4D8;
+  padding: 10px 20px;
+  border-radius: 10px;
+  animation: slideIn 0.5s;
+}
+
+@keyframes slideIn {
+  from { transform: translateX(100px); opacity:0; }
+  to { transform: translateX(0); opacity:1; }
+}
+</style>
+
+<!-- ⚙️ JS -->
+<script>
+function toggleModal() {
+  document.getElementById("modal").classList.toggle("hidden");
+}
+
+function showToast() {
+  const toast = document.getElementById("toast");
+  toast.classList.remove("hidden");
+
+  setTimeout(() => {
+    toast.classList.add("hidden");
+  }, 2000);
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AquaQuest — Eco Hero</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ocean-deep: #0a2a4a;
+      --ocean-mid: #1a5f8a;
+      --ocean-light: #2aabda;
+      --ocean-surface: #7ecfff;
+      --eco-green: #2ecc71;
+      --eco-dark: #1a7a44;
+      --amber: #ffb347;
+      --gold: #ffd700;
+      --trash-red: #cc2222;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Exo 2', sans-serif;
+      background: var(--ocean-deep);
+      overflow-x: hidden;
+    }
+
+    .font-game { font-family: 'Orbitron', monospace; }
+
+    /* animated ocean bg */
+    .ocean-bg {
+      background: linear-gradient(180deg,
+        #0d1b2a 0%,
+        #1a3a5c 30%,
+        #1a6e99 60%,
+        #1a9ed4 80%,
+        #7ecfff 100%
+      );
+    }
+
+    /* Wave animations */
+    @keyframes wave1 {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    @keyframes wave2 {
+      0%   { transform: translateX(-50%); }
+      100% { transform: translateX(0); }
+    }
+    @keyframes float-platform {
+      0%, 100% { transform: translateY(0px); }
+      50%       { transform: translateY(-8px); }
+    }
+    @keyframes bob-trash {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50%       { transform: translateY(-6px) rotate(4deg); }
+    }
+    @keyframes bob-trash2 {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50%       { transform: translateY(-8px) rotate(-5deg); }
+    }
+    @keyframes fish-swim {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(-120px); }
+    }
+    @keyframes fish-swim2 {
+      0%   { transform: translateX(0) scaleX(-1); }
+      100% { transform: translateX(120px) scaleX(-1); }
+    }
+    @keyframes glow-hook {
+      0%, 100% { filter: drop-shadow(0 0 6px #ffb347) drop-shadow(0 0 14px #ff8c00); }
+      50%       { filter: drop-shadow(0 0 12px #ffd700) drop-shadow(0 0 28px #ffb347); }
+    }
+    @keyframes pulse-ring {
+      0%   { r: 28; opacity: 0.7; }
+      100% { r: 55; opacity: 0; }
+    }
+    @keyframes coin-pop {
+      0%   { transform: translateY(0) scale(1); opacity: 1; }
+      100% { transform: translateY(-30px) scale(1.2); opacity: 0; }
+    }
+    @keyframes shimmer-water {
+      0%   { opacity: 0.2; }
+      50%  { opacity: 0.55; }
+      100% { opacity: 0.2; }
+    }
+    @keyframes sun-pulse {
+      0%, 100% { opacity: 0.92; transform: scale(1); }
+      50%       { opacity: 1;    transform: scale(1.04); }
+    }
+    @keyframes health-bar {
+      0%   { width: 40%; }
+      100% { width: 70%; }
+    }
+    @keyframes score-tick {
+      0%   { opacity: 1; transform: translateY(0); }
+      80%  { opacity: 1; transform: translateY(-18px); }
+      100% { opacity: 0; transform: translateY(-24px); }
+    }
+    @keyframes attract-bottle {
+      0%   { transform: translate(0, 0) rotate(-15deg); }
+      60%  { transform: translate(30px, -40px) rotate(-5deg); }
+      100% { transform: translate(30px, -40px) rotate(-5deg) scale(0.8); opacity: 0.5; }
+    }
+    @keyframes bubble-rise {
+      0%   { transform: translateY(0);   opacity: 0.7; }
+      100% { transform: translateY(-60px); opacity: 0; }
+    }
+    @keyframes turtle-swim {
+      0%, 100% { transform: translateX(0) rotate(-3deg); }
+      50%       { transform: translateX(12px) rotate(3deg); }
+    }
+    @keyframes seaweed-sway {
+      0%, 100% { transform-origin: bottom center; transform: rotate(-6deg); }
+      50%       { transform-origin: bottom center; transform: rotate(6deg); }
+    }
+    @keyframes stars-twinkle {
+      0%, 100% { opacity: 0.8; }
+      50%       { opacity: 0.3; }
+    }
+
+    .platform-group { animation: float-platform 3.2s ease-in-out infinite; }
+    .trash-1        { animation: bob-trash 2.8s ease-in-out infinite; }
+    .trash-2        { animation: bob-trash2 3.4s ease-in-out 0.5s infinite; }
+    .trash-3        { animation: bob-trash 4s ease-in-out 1.1s infinite; }
+    .trash-4        { animation: bob-trash2 3.1s ease-in-out 0.3s infinite; }
+    .trash-5        { animation: bob-trash 3.7s ease-in-out 0.8s infinite; }
+    .hook-glow      { animation: glow-hook 1.8s ease-in-out infinite; }
+    .pulse-ring-1   { animation: pulse-ring 1.6s ease-out infinite; }
+    .pulse-ring-2   { animation: pulse-ring 1.6s ease-out 0.8s infinite; }
+    .coin-anim      { animation: coin-pop 2s ease-in-out infinite; }
+    .shimmer        { animation: shimmer-water 3s ease-in-out infinite; }
+    .sun-anim       { animation: sun-pulse 4s ease-in-out infinite; }
+    .attract-bottle { animation: attract-bottle 3s ease-in-out 1s infinite alternate; }
+    .bubble-1       { animation: bubble-rise 2.4s ease-in 0s infinite; }
+    .bubble-2       { animation: bubble-rise 3.1s ease-in 0.7s infinite; }
+    .bubble-3       { animation: bubble-rise 2.7s ease-in 1.4s infinite; }
+    .turtle-anim    { animation: turtle-swim 4s ease-in-out infinite; }
+    .seaweed-anim   { animation: seaweed-sway 3s ease-in-out infinite; }
+
+    .wave-layer-1 { animation: wave1 8s linear infinite; }
+    .wave-layer-2 { animation: wave2 11s linear infinite; }
+
+    /* HUD panel glassy look */
+    .hud-panel {
+      background: rgba(10, 42, 74, 0.82);
+      border: 1px solid rgba(126, 207, 255, 0.3);
+      backdrop-filter: blur(8px);
+    }
+
+    /* health bar animation */
+    .health-fill { animation: health-bar 2s ease-out forwards; }
+
+    /* score +5 */
+    .score-anim { animation: score-tick 2.2s ease-out infinite; }
+
+    /* Star twinkle in sky */
+    .star-twinkle { animation: stars-twinkle 2s ease-in-out infinite; }
+    .star-twinkle-2 { animation: stars-twinkle 3.1s ease-in-out 0.8s infinite; }
+    .star-twinkle-3 { animation: stars-twinkle 2.6s ease-in-out 1.5s infinite; }
+
+    /* Responsive */
+    @media (max-width: 480px) {
+      .game-scene { height: 560px; }
+    }
+  </style>
+</head>
+<body class="min-h-screen ocean-bg">
+
+  <!-- TOP NAV / HEADER -->
+  <header class="relative z-20 flex items-center justify-between px-6 py-4">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-full flex items-center justify-center" style="background: var(--ocean-mid); border: 1.5px solid var(--ocean-surface);">
+        <span class="font-game text-xs" style="color: var(--gold);">AQ</span>
+      </div>
+      <span class="font-game text-lg tracking-widest" style="color: var(--ocean-surface);">AQUAQUEST</span>
+    </div>
+    <nav class="hidden md:flex items-center gap-6">
+      <a href="#" class="text-sm tracking-wide hover:text-white transition-colors" style="color: var(--ocean-surface); font-family:'Exo 2',sans-serif;">Play</a>
+      <a href="#" class="text-sm tracking-wide hover:text-white transition-colors" style="color: var(--ocean-surface); font-family:'Exo 2',sans-serif;">Leaderboard</a>
+      <a href="#" class="text-sm tracking-wide hover:text-white transition-colors" style="color: var(--ocean-surface); font-family:'Exo 2',sans-serif;">About</a>
+      <button class="px-4 py-1.5 rounded-full text-sm font-semibold transition-all hover:brightness-110" style="background: var(--eco-green); color: #fff; font-family:'Exo 2',sans-serif;">
+        Play Now
+      </button>
+    </nav>
+  </header>
+
+  <!-- HERO SECTION -->
+  <section class="relative flex flex-col items-center justify-center px-4 pb-0 pt-2">
+
+    <!-- Stars in sky -->
+    <svg class="absolute top-0 left-0 w-full pointer-events-none" style="height:260px; z-index:1;" viewBox="0 0 680 260" preserveAspectRatio="xMidYMid meet">
+      <circle class="star-twinkle"   cx="80"  cy="40" r="1.5" fill="#fff" opacity="0.7"/>
+      <circle class="star-twinkle-2" cx="200" cy="20" r="1"   fill="#fff" opacity="0.6"/>
+      <circle class="star-twinkle-3" cx="480" cy="50" r="1.5" fill="#fff" opacity="0.7"/>
+      <circle class="star-twinkle"   cx="600" cy="25" r="1"   fill="#fff" opacity="0.6"/>
+      <circle class="star-twinkle-2" cx="140" cy="70" r="1"   fill="#C8EEFA" opacity="0.5"/>
+      <circle class="star-twinkle-3" cx="540" cy="70" r="1.5" fill="#C8EEFA" opacity="0.5"/>
+    </svg>
+
+    <!-- Tagline above scene -->
+    <div class="relative z-10 text-center mb-4 mt-2">
+      <p class="text-xs tracking-[0.25em] uppercase mb-1" style="color: var(--ocean-surface); font-family:'Exo 2',sans-serif;">Character Preview</p>
+      <h1 class="font-game text-3xl md:text-4xl leading-tight" style="color: var(--gold); text-shadow: 0 0 30px rgba(255,215,0,0.4);">
+        The Eco Hero
+      </h1>
+      <p class="text-sm mt-1" style="color: #a8d8f0; font-family:'Exo 2',sans-serif; font-weight:300;">
+        Cast your rod. Catch the trash. Save the ocean.
+      </p>
+    </div>
+
+    <!-- GAME SCENE CARD -->
+    <div class="relative w-full max-w-2xl rounded-2xl overflow-hidden game-scene" style="height: 620px; border: 1.5px solid rgba(126,207,255,0.25); box-shadow: 0 0 60px rgba(26,158,212,0.25), inset 0 0 40px rgba(10,42,74,0.4);">
+
+      <!-- HUD: SCORE (top-left) -->
+      <div class="hud-panel absolute top-3 left-3 z-20 px-4 py-2 rounded-xl" style="min-width: 110px;">
+        <p class="font-game text-xs tracking-widest mb-0.5" style="color: var(--ocean-surface);">SCORE</p>
+        <p class="font-game text-2xl leading-none" style="color: var(--gold);">1,420</p>
+        <p class="score-anim absolute -top-1 right-2 font-game text-xs" style="color: var(--eco-green);">+5</p>
+      </div>
+
+      <!-- HUD: OCEAN HEALTH (top-right) -->
+      <div class="hud-panel absolute top-3 right-3 z-20 px-4 py-2 rounded-xl" style="min-width: 140px;">
+        <p class="font-game text-xs tracking-widest mb-1" style="color: var(--ocean-surface);">OCEAN HEALTH</p>
+        <div class="w-full rounded-full overflow-hidden" style="height:10px; background: rgba(10,42,74,0.7); border:1px solid rgba(126,207,255,0.2);">
+          <div class="health-fill h-full rounded-full" style="width:0%; background: linear-gradient(90deg, #27ae60, #2ecc71); box-shadow: 0 0 8px #2ecc71;"></div>
+        </div>
+        <p class="font-game text-xs mt-1 text-right" style="color: var(--eco-green);">70%</p>
+      </div>
+
+      <!-- HUD: LIVES / COINS (bottom bar) -->
+      <div class="hud-panel absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-5 px-5 py-2 rounded-full">
+        <div class="flex items-center gap-1.5">
+          <span class="text-base">♥</span>
+          <span class="font-game text-sm" style="color: #ff6b6b;">3</span>
+        </div>
+        <div class="w-px h-5 opacity-30" style="background: var(--ocean-surface);"></div>
+        <div class="flex items-center gap-1.5">
+          <div class="w-4 h-4 rounded-full flex items-center justify-center text-xs font-bold" style="background: var(--gold); color: #7a4900; font-family:'Exo 2',sans-serif;">C</div>
+          <span class="font-game text-sm" style="color: var(--gold);">240</span>
+        </div>
+        <div class="w-px h-5 opacity-30" style="background: var(--ocean-surface);"></div>
+        <div class="flex items-center gap-1.5">
+          <span class="text-base">🎣</span>
+          <span class="font-game text-sm" style="color: var(--ocean-surface);">LVL 4</span>
+        </div>
+      </div>
+
+      <!-- MAIN SCENE SVG -->
+      <svg width="100%" height="100%" viewBox="0 0 680 620" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+
+        <!-- SKY -->
+        <rect x="0" y="0" width="680" height="620" fill="#0d1b2a"/>
+        <rect x="0" y="0" width="680" height="360" fill="#1a3a5c" opacity="0.5"/>
+        <rect x="0" y="200" width="680" height="200" fill="#1a6e99" opacity="0.35"/>
+
+        <!-- Sun glow -->
+        <circle class="sun-anim" cx="570" cy="85" r="55" fill="#fff5a0" opacity="0.12"/>
+        <circle class="sun-anim" cx="570" cy="85" r="38" fill="#ffe44d" opacity="0.85"/>
+        <circle cx="570" cy="85" r="28" fill="#fff4a0"/>
+
+        <!-- Horizon haze -->
+        <rect x="0" y="340" width="680" height="50" fill="#1a9ed4" opacity="0.4"/>
+
+        <!-- OCEAN body -->
+        <rect x="0" y="370" width="680" height="250" fill="#1a6e99"/>
+        <rect x="0" y="450" width="680" height="170" fill="#0d4a6e" opacity="0.7"/>
+
+        <!-- Shimmer lines in water -->
+        <g class="shimmer">
+          <line x1="30"  y1="420" x2="90"  y2="420" stroke="#7ecfff" stroke-width="1.2" stroke-linecap="round" opacity="0.35"/>
+          <line x1="160" y1="440" x2="230" y2="440" stroke="#7ecfff" stroke-width="0.9" stroke-linecap="round" opacity="0.25"/>
+          <line x1="380" y1="430" x2="460" y2="430" stroke="#7ecfff" stroke-width="1.1" stroke-linecap="round" opacity="0.3"/>
+          <line x1="550" y1="445" x2="620" y2="445" stroke="#7ecfff" stroke-width="0.8" stroke-linecap="round" opacity="0.2"/>
+          <line x1="100" y1="500" x2="160" y2="500" stroke="#7ecfff" stroke-width="1"   stroke-linecap="round" opacity="0.2"/>
+          <line x1="500" y1="510" x2="580" y2="510" stroke="#7ecfff" stroke-width="0.9" stroke-linecap="round" opacity="0.2"/>
+        </g>
+
+        <!-- Wave layers (tiled wide for animation) -->
+        <g style="overflow:hidden; clip-path: inset(0);">
+          <g class="wave-layer-1">
+            <path d="M0 378 Q40 368 80 378 Q120 388 160 378 Q200 368 240 378 Q280 388 320 378 Q360 368 400 378 Q440 388 480 378 Q520 368 560 378 Q600 388 640 378 Q660 384 680 378 L1360 378 Q1400 368 1440 378 L1440 395 L0 395Z" fill="#1a9ed4" opacity="0.6"/>
+          </g>
+          <g class="wave-layer-2">
+            <path d="M0 392 Q50 382 100 392 Q150 402 200 392 Q250 382 300 392 Q350 402 400 392 Q450 382 500 392 Q550 402 600 392 Q640 384 680 392 L1360 392 Q1400 382 1440 392 L1440 410 L0 410Z" fill="#1589bb" opacity="0.5"/>
+          </g>
+        </g>
+
+        <!-- PLATFORM GROUP (floating animated) -->
+        <g class="platform-group">
+          <!-- Platform shadow -->
+          <ellipse cx="340" cy="425" rx="90" ry="12" fill="#0a2a4a" opacity="0.5"/>
+          <!-- Platform body -->
+          <rect x="252" y="396" width="176" height="30" rx="7" fill="#7a5230"/>
+          <rect x="258" y="399" width="164" height="5" rx="2" fill="#a07240"/>
+          <rect x="258" y="406" width="164" height="4" rx="2" fill="#6b4728"/>
+          <rect x="258" y="412" width="164" height="4" rx="2" fill="#6b4728"/>
+          <rect x="258" y="418" width="164" height="5" rx="2" fill="#a07240"/>
+          <rect x="252" y="396" width="176" height="4" rx="2" fill="#c49a6c"/>
+          <rect x="252" y="422" width="176" height="4" rx="2" fill="#c49a6c"/>
+
+          <!-- BOOTS -->
+          <rect x="302" y="378" width="22" height="22" rx="4" fill="#1a5f6a"/>
+          <rect x="357" y="378" width="22" height="22" rx="4" fill="#1a5f6a"/>
+          <rect x="300" y="393" width="26" height="8" rx="3" fill="#144f5a"/>
+          <rect x="355" y="393" width="26" height="8" rx="3" fill="#144f5a"/>
+
+          <!-- PANTS -->
+          <rect x="305" y="316" width="21" height="66" rx="4" fill="#5a6a2e"/>
+          <rect x="353" y="316" width="21" height="66" rx="4" fill="#5a6a2e"/>
+          <rect x="305" y="316" width="69" height="26" rx="0" fill="#6a7a36"/>
+
+          <!-- ECO VEST / BODY -->
+          <rect x="298" y="238" width="84" height="88" rx="8" fill="#2e7d52"/>
+          <rect x="304" y="258" width="20" height="14" rx="3" fill="#1f6040" opacity="0.85"/>
+          <rect x="356" y="258" width="20" height="14" rx="3" fill="#1f6040" opacity="0.85"/>
+          <rect x="323" y="238" width="34" height="20" rx="5" fill="#3a9966"/>
+          <text x="340" y="315" text-anchor="middle" font-size="18" fill="#a8efc0" font-family="sans-serif">♻</text>
+
+          <!-- LEFT ARM (down/holding) -->
+          <rect x="268" y="242" width="34" height="15" rx="7" fill="#2e7d52"/>
+          <rect x="264" y="252" width="18" height="48" rx="8" fill="#2e7d52"/>
+          <!-- Left glove -->
+          <ellipse cx="273" cy="303" rx="14" ry="10" fill="#ff8c00"/>
+          <rect x="266" y="300" width="14" height="8" rx="3" fill="#e07000"/>
+
+          <!-- RIGHT ARM (extended / casting) -->
+          <rect x="378" y="242" width="34" height="15" rx="7" fill="#2e7d52"/>
+          <rect x="396" y="252" width="18" height="52" rx="8" fill="#2e7d52"/>
+          <!-- Right glove -->
+          <ellipse cx="405" cy="307" rx="14" ry="10" fill="#ff8c00"/>
+          <rect x="398" y="304" width="14" height="8" rx="3" fill="#e07000"/>
+
+          <!-- NECK -->
+          <rect x="326" y="220" width="28" height="22" rx="5" fill="#d4956a"/>
+
+          <!-- HEAD -->
+          <ellipse cx="340" cy="198" rx="44" ry="46" fill="#d4956a"/>
+          <ellipse cx="297" cy="200" rx="9" ry="12" fill="#c4855a"/>
+          <ellipse cx="383" cy="200" rx="9" ry="12" fill="#c4855a"/>
+
+          <!-- HAIR -->
+          <path d="M297 180 Q300 145 340 140 Q380 145 383 180 Q376 165 340 162 Q304 165 297 180Z" fill="#3a2410"/>
+          <path d="M297 180 Q294 167 299 157 Q304 148 314 144" fill="none" stroke="#3a2410" stroke-width="8" stroke-linecap="round"/>
+
+          <!-- EYES -->
+          <ellipse cx="320" cy="196" rx="9" ry="10" fill="#fff"/>
+          <ellipse cx="360" cy="196" rx="9" ry="10" fill="#fff"/>
+          <ellipse cx="322" cy="198" rx="6" ry="7" fill="#3a2410"/>
+          <ellipse cx="362" cy="198" rx="6" ry="7" fill="#3a2410"/>
+          <circle cx="324" cy="196" r="2" fill="#fff" opacity="0.9"/>
+          <circle cx="364" cy="196" r="2" fill="#fff" opacity="0.9"/>
+          <!-- Brows -->
+          <path d="M311 184 Q320 179 329 182" fill="none" stroke="#3a2410" stroke-width="3" stroke-linecap="round"/>
+          <path d="M351 182 Q360 179 369 184" fill="none" stroke="#3a2410" stroke-width="3" stroke-linecap="round"/>
+          <!-- Smile -->
+          <path d="M325 216 Q340 226 355 216" fill="none" stroke="#c4855a" stroke-width="2.5" stroke-linecap="round"/>
+
+          <!-- HELMET / CAP -->
+          <ellipse cx="340" cy="163" rx="46" ry="20" fill="#1a5f6a"/>
+          <rect x="294" y="157" width="92" height="14" rx="4" fill="#1a8070"/>
+          <rect x="274" y="164" width="52" height="9" rx="4" fill="#144f5a"/>
+          <circle cx="340" cy="161" r="10" fill="#fff" opacity="0.12"/>
+          <text x="340" y="165" text-anchor="middle" font-size="9" fill="#a8efc0" font-family="sans-serif" font-weight="700">AQ</text>
+
+          <!-- FISHING ROD -->
+          <rect x="403" y="248" width="10" height="55" rx="5" fill="#8b5e3c"/>
+          <line x1="407" y1="258" x2="570" y2="128" stroke="#6b4020" stroke-width="4" stroke-linecap="round"/>
+          <!-- Fishing line -->
+          <line x1="568" y1="130" x2="510" y2="490" stroke="#ddd" stroke-width="1.2" stroke-dasharray="6,3" opacity="0.8"/>
+
+          <!-- HOOK (glowing eco-magnet) -->
+          <g class="hook-glow">
+            <ellipse cx="510" cy="498" rx="24" ry="9" fill="#ff8c00" opacity="0.25"/>
+            <rect x="498" y="485" width="24" height="15" rx="6" fill="#ffb347"/>
+            <rect x="501" y="488" width="18" height="10" rx="4" fill="#ff8c00"/>
+            <text x="510" y="497" text-anchor="middle" font-size="9" fill="#fff" font-family="sans-serif" font-weight="700">⚡</text>
+          </g>
+          <!-- Pulse rings -->
+          <circle class="pulse-ring-1" cx="510" cy="494" r="28" fill="none" stroke="#ffb347" stroke-width="1.5" opacity="0.7"/>
+          <circle class="pulse-ring-2" cx="510" cy="494" r="28" fill="none" stroke="#ff8c00" stroke-width="1" opacity="0.5"/>
+
+          <!-- Coin reward -->
+          <g class="coin-anim">
+            <circle cx="472" cy="455" r="13" fill="#ffd700" opacity="0.95"/>
+            <text x="472" y="459" text-anchor="middle" font-size="10" fill="#8b5e00" font-family="sans-serif" font-weight="700">+5</text>
+          </g>
+        </g>
+
+        <!-- TRASH in water -->
+
+        <!-- Plastic bottle (being attracted to hook) -->
+        <g class="trash-1 attract-bottle" style="transform-origin: 495px 460px;">
+          <rect x="482" y="446" width="14" height="28" rx="5" fill="#88ccee" opacity="0.85"/>
+          <rect x="485" y="443" width="8" height="6" rx="2" fill="#66aacc"/>
+          <rect x="482" y="460" width="14" height="4" fill="#559aaa" opacity="0.5"/>
+        </g>
+
+        <!-- Plastic bottle 2 -->
+        <g class="trash-2">
+          <g transform="rotate(10, 120, 470)">
+            <rect x="108" y="456" width="13" height="27" rx="5" fill="#aaddee" opacity="0.8"/>
+            <rect x="111" y="453" width="7" height="6" rx="2" fill="#88bbcc"/>
+            <rect x="108" y="468" width="13" height="3" fill="#559aaa" opacity="0.4"/>
+          </g>
+        </g>
+
+        <!-- Aluminum can -->
+        <g class="trash-3">
+          <g transform="rotate(-7, 195, 495)">
+            <rect x="183" y="482" width="16" height="26" rx="4" fill="#cc2222" opacity="0.85"/>
+            <rect x="183" y="482" width="16" height="6" rx="4" fill="#ff4444" opacity="0.7"/>
+            <rect x="183" y="502" width="16" height="6" rx="4" fill="#aa1111" opacity="0.8"/>
+            <line x1="191" y1="482" x2="191" y2="478" stroke="#999" stroke-width="2"/>
+            <ellipse cx="191" cy="478" rx="4" ry="2" fill="#bbb"/>
+          </g>
+        </g>
+
+        <!-- Old tire -->
+        <g class="trash-4">
+          <ellipse cx="420" cy="540" rx="28" ry="17" fill="#333" opacity="0.7"/>
+          <ellipse cx="420" cy="540" rx="17" ry="10" fill="#1a1a1a" opacity="0.7"/>
+          <ellipse cx="420" cy="540" rx="8" ry="5" fill="#333" opacity="0.55"/>
+        </g>
+
+        <!-- Plastic bag -->
+        <g class="trash-5">
+          <path d="M570 490 Q582 479 598 484 Q608 490 603 506 Q597 516 582 512 Q569 508 570 490Z" fill="#ddd" opacity="0.5"/>
+          <path d="M583 479 L579 469 M591 480 L591 469" stroke="#bbb" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
+        </g>
+
+        <!-- Styrofoam -->
+        <g class="trash-1">
+          <rect x="55" y="510" width="32" height="14" rx="4" fill="#f0efe0" opacity="0.7"/>
+        </g>
+
+        <!-- BUBBLES -->
+        <circle class="bubble-1" cx="285" cy="510" r="4" fill="none" stroke="#7ecfff" stroke-width="1.2" opacity="0.6"/>
+        <circle class="bubble-2" cx="296" cy="495" r="3" fill="none" stroke="#7ecfff" stroke-width="1"   opacity="0.5"/>
+        <circle class="bubble-3" cx="455" cy="545" r="5" fill="none" stroke="#7ecfff" stroke-width="1.2" opacity="0.6"/>
+
+        <!-- FISH -->
+
+        <!-- Fish 1 (orange tropical) -->
+        <g transform="translate(96, 565)">
+          <ellipse cx="0" cy="0" rx="23" ry="12" fill="#ff6b35"/>
+          <path d="M-19 0 L-32 -10 L-32 10Z" fill="#ff8c55"/>
+          <ellipse cx="13" cy="-3" rx="4" ry="4" fill="#fff" opacity="0.9"/>
+          <circle cx="14" cy="-3" r="2.5" fill="#222"/>
+          <line x1="-4" y1="-12" x2="4" y2="-12" stroke="#ff4400" stroke-width="2" opacity="0.45"/>
+          <line x1="-7" y1="-11" x2="-7" y2="11" stroke="#ff4400" stroke-width="1.5" opacity="0.4"/>
+          <line x1="2" y1="-12" x2="2" y2="12" stroke="#ff4400" stroke-width="1.4" opacity="0.4"/>
+        </g>
+
+        <!-- Fish 2 (blue) -->
+        <g transform="translate(168, 610)">
+          <ellipse cx="0" cy="0" rx="18" ry="9" fill="#4488dd"/>
+          <path d="M-14 0 L-25 -8 L-25 8Z" fill="#5599ee"/>
+          <ellipse cx="10" cy="-2" rx="3" ry="3" fill="#fff" opacity="0.9"/>
+          <circle cx="11" cy="-2" r="2" fill="#222"/>
+        </g>
+
+        <!-- Fish 3 (yellow) right -->
+        <g transform="translate(580, 575)">
+          <ellipse cx="0" cy="0" rx="21" ry="10" fill="#ffd700"/>
+          <path d="M-17 0 L-28 -8 L-28 8Z" fill="#ffc000"/>
+          <ellipse cx="12" cy="-2" rx="3" ry="3" fill="#fff" opacity="0.9"/>
+          <circle cx="13" cy="-2" r="2" fill="#222"/>
+          <line x1="-3" y1="-10" x2="5" y2="-10" stroke="#cc8800" stroke-width="1.5" opacity="0.45"/>
+          <line x1="-6" y1="-10" x2="-6" y2="10" stroke="#cc8800" stroke-width="1.2" opacity="0.4"/>
+        </g>
+
+        <!-- Small fish school -->
+        <g fill="#88bbee" opacity="0.65">
+          <ellipse cx="622" cy="648" rx="8" ry="4"/>
+          <ellipse cx="638" cy="641" rx="7" ry="3.5"/>
+          <ellipse cx="630" cy="656" rx="7" ry="3.5"/>
+          <ellipse cx="646" cy="652" rx="6" ry="3"/>
+        </g>
+
+        <!-- TURTLE -->
+        <g class="turtle-anim" transform="translate(52, 620)">
+          <ellipse cx="0" cy="0" rx="23" ry="16" fill="#2e7d52"/>
+          <ellipse cx="0" cy="0" rx="14" ry="10" fill="#3a9966"/>
+          <ellipse cx="0" cy="0" rx="7" ry="5" fill="none" stroke="#1f6040" stroke-width="1.5"/>
+          <line x1="-14" y1="0" x2="14" y2="0" stroke="#1f6040" stroke-width="1" opacity="0.4"/>
+          <line x1="0" y1="-10" x2="0" y2="10" stroke="#1f6040" stroke-width="1" opacity="0.4"/>
+          <ellipse cx="24" cy="-2" rx="9" ry="7" fill="#4caf70"/>
+          <circle cx="27" cy="-4" r="2" fill="#222"/>
+          <ellipse cx="-6" cy="-19" rx="6" ry="10" fill="#4caf70" transform="rotate(-30,-6,-19)"/>
+          <ellipse cx="8" cy="-19" rx="6" ry="10" fill="#4caf70" transform="rotate(20,8,-19)"/>
+          <ellipse cx="-8" cy="17" rx="5" ry="9" fill="#4caf70" transform="rotate(20,-8,17)"/>
+          <ellipse cx="6" cy="17" rx="5" ry="9" fill="#4caf70" transform="rotate(-20,6,17)"/>
+        </g>
+
+        <!-- SEAWEED -->
+        <g class="seaweed-anim">
+          <path d="M28 620 Q18 590 28 565 Q38 542 26 522 Q18 505 30 488" fill="none" stroke="#1f6040" stroke-width="5" stroke-linecap="round"/>
+          <path d="M42 620 Q52 600 40 580" fill="none" stroke="#2e7d52" stroke-width="3" stroke-linecap="round"/>
+        </g>
+        <path d="M648 620 Q658 585 645 558 Q634 532 648 508" fill="none" stroke="#1f6040" stroke-width="4" stroke-linecap="round"/>
+        <path d="M662 620 Q672 596 660 578" fill="none" stroke="#2e7d52" stroke-width="3" stroke-linecap="round"/>
+
+        <!-- Wave foam -->
+        <ellipse cx="110" cy="386" rx="28" ry="6" fill="#fff" opacity="0.2"/>
+        <ellipse cx="280" cy="380" rx="22" ry="5" fill="#fff" opacity="0.18"/>
+        <ellipse cx="490" cy="384" rx="30" ry="6" fill="#fff" opacity="0.2"/>
+
+      </svg>
+    </div>
+
+    <!-- STATS ROW below scene -->
+    <div class="w-full max-w-2xl grid grid-cols-3 gap-3 mt-4">
+      <div class="rounded-xl p-4 text-center" style="background: rgba(26,95,138,0.4); border: 1px solid rgba(126,207,255,0.15);">
+        <p class="font-game text-xs tracking-widest mb-1" style="color: var(--ocean-surface);">TRASH CAUGHT</p>
+        <p class="font-game text-2xl" style="color: var(--gold);">248</p>
+      </div>
+      <div class="rounded-xl p-4 text-center" style="background: rgba(26,95,138,0.4); border: 1px solid rgba(126,207,255,0.15);">
+        <p class="font-game text-xs tracking-widest mb-1" style="color: var(--ocean-surface);">MARINE SAVED</p>
+        <p class="font-game text-2xl" style="color: var(--eco-green);">37</p>
+      </div>
+      <div class="rounded-xl p-4 text-center" style="background: rgba(26,95,138,0.4); border: 1px solid rgba(126,207,255,0.15);">
+        <p class="font-game text-xs tracking-widest mb-1" style="color: var(--ocean-surface);">RANK</p>
+        <p class="font-game text-2xl" style="color: #ff8c00;">#12</p>
+      </div>
+    </div>
+
+    <!-- CTA -->
+    <div class="flex flex-col sm:flex-row items-center gap-4 mt-6 mb-8">
+      <button id="play-now-btn" type="button" class="font-game px-8 py-3 rounded-full text-white tracking-widest text-sm transition-all hover:scale-105 hover:brightness-110 active:scale-95"
+        style="background: linear-gradient(135deg, #2ecc71, #1a7a44); box-shadow: 0 0 24px rgba(46,204,113,0.4);">
+        PLAY NOW
+      </button>
+      <button class="font-game px-8 py-3 rounded-full text-sm tracking-widest transition-all hover:scale-105 active:scale-95"
+        style="background: transparent; border: 1.5px solid rgba(126,207,255,0.4); color: var(--ocean-surface);">
+        LEARN MORE
+      </button>
+    </div>
+  </section>
+
+  <!-- FEATURE STRIPS -->
+  <section class="max-w-2xl mx-auto px-4 pb-12 grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <div class="rounded-xl p-5" style="background: rgba(10,42,74,0.7); border: 1px solid rgba(126,207,255,0.12);">
+      <div class="text-2xl mb-2">🎣</div>
+      <h3 class="font-game text-sm mb-1" style="color: var(--ocean-surface);">Cast & Catch</h3>
+      <p class="text-xs leading-relaxed" style="color: #7ecfff; opacity: 0.7; font-family:'Exo 2',sans-serif; font-weight:300;">
+        Use the eco-magnetic hook to attract plastic, cans, tires and more from the ocean floor.
+      </p>
+    </div>
+    <div class="rounded-xl p-5" style="background: rgba(10,42,74,0.7); border: 1px solid rgba(126,207,255,0.12);">
+      <div class="text-2xl mb-2">🐠</div>
+      <h3 class="font-game text-sm mb-1" style="color: var(--ocean-surface);">Save Marine Life</h3>
+      <p class="text-xs leading-relaxed" style="color: #7ecfff; opacity: 0.7; font-family:'Exo 2',sans-serif; font-weight:300;">
+        Clean areas let fish, turtles and sea creatures thrive. Neglect the ocean and marine life suffers.
+      </p>
+    </div>
+    <div class="rounded-xl p-5" style="background: rgba(10,42,74,0.7); border: 1px solid rgba(126,207,255,0.12);">
+      <div class="text-2xl mb-2">🌊</div>
+      <h3 class="font-game text-sm mb-1" style="color: var(--ocean-surface);">Restore Balance</h3>
+      <p class="text-xs leading-relaxed" style="color: #7ecfff; opacity: 0.7; font-family:'Exo 2',sans-serif; font-weight:300;">
+        Earn coins and level up. Your mission: restore the ocean ecosystem one catch at a time.
+      </p>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="text-center pb-6">
+    <p class="text-xs tracking-widest" style="color: rgba(126,207,255,0.35); font-family:'Exo 2',sans-serif;">
+      © 2026 AQUAQUEST · PROTECT OUR OCEANS
+    </p>
+  </footer>
+</footer>
+
+<!-- Small script: wire the Play button to open the actual game page -->
+<script>
+  (function () {
+    const btn = document.getElementById('play-now-btn');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      // Redirect to the playable game file in this folder.
+      // Adjust filename below if your real game HTML has a different name.
+      window.location.href = 'Aqua_Quest _ Save Water Game.html';
+    });
+  })();
+</script>
+
+</body>
+</html>
